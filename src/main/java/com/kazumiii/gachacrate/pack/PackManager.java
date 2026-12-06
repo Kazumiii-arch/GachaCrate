@@ -52,6 +52,7 @@ public class PackManager implements Listener {
     private volatile Glyphs glyphs;
     private volatile PackBuilder.Result result;
     private String url;
+    private volatile byte[] urlHash;   // SHA-1 of what the link really serves (url mode)
     private String mode = "off";
 
     public PackManager(GachaCrate plugin) {
@@ -114,7 +115,7 @@ public class PackManager implements Listener {
                     plugin.getLogger().info("Built the resource pack (" + (r.zip().length / 1024) + " KB, "
                             + r.glyphs().count() + " pictures) in " + (System.currentTimeMillis() - start) + " ms.");
                     host(r);
-                    if (changed) for (Player p : Bukkit.getOnlinePlayers()) send(p);
+                    if (changed && !mode.equals("url")) for (Player p : Bukkit.getOnlinePlayers()) send(p);   // url mode sends after checking the link
                     if (done != null) done.run();
                 });
             } catch (Throwable t) {
@@ -166,12 +167,56 @@ public class PackManager implements Listener {
                             + "direct download link in pack.url.");
                     return;
                 }
-                url = u;
-                plugin.getLogger().info("Pack: SHA-1 of the current pack is " + r.sha1Hex()
-                        + ". Upload the new zip again after every rebuild.");
+                url = u.trim();
+                checkLink(url, r);
             }
             default -> server.stop();   // merged
         }
+    }
+
+    /**
+     * Downloads the pack from the link once and uses the fingerprint of what it really serves.
+     * Hosts like minepack may re-pack uploads, and a fingerprint that doesn't match makes Minecraft
+     * say "failed to download". Also warns when the upload is older than the current build.
+     */
+    private void checkLink(String link, PackBuilder.Result r) {
+        urlHash = null;
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            String problem = null;
+            byte[] hash = null;
+            boolean same = false;
+            try {
+                java.net.http.HttpClient client = java.net.http.HttpClient.newBuilder()
+                        .followRedirects(java.net.http.HttpClient.Redirect.ALWAYS)
+                        .connectTimeout(java.time.Duration.ofSeconds(15)).build();
+                java.net.http.HttpResponse<byte[]> res = client.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create(link))
+                                .timeout(java.time.Duration.ofSeconds(60)).header("User-Agent", "GachaCrate").GET().build(),
+                        java.net.http.HttpResponse.BodyHandlers.ofByteArray());
+                byte[] body = res.body();
+                if (res.statusCode() != 200) problem = "the link answered with HTTP " + res.statusCode();
+                else if (body.length < 4 || body[0] != 'P' || body[1] != 'K') problem = "the link gives a web page, not the zip itself (use the direct download link)";
+                else {
+                    hash = java.security.MessageDigest.getInstance("SHA-1").digest(body);
+                    same = java.util.Arrays.equals(hash, r.sha1());
+                }
+            } catch (Exception e) {
+                problem = "couldn't download it (" + e.getClass().getSimpleName() + ": " + e.getMessage() + ")";
+            }
+            final String why = problem;
+            final byte[] h = hash;
+            final boolean match = same;
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (why != null) {
+                    plugin.getLogger().warning("Pack: checked " + link + ": " + why + ". Sending it without a fingerprint check.");
+                } else {
+                    urlHash = h;
+                    if (match) plugin.getLogger().info("Pack: the link serves the current pack.");
+                    else plugin.getLogger().warning("Pack: the file at pack.url is not the current build. If menus show the "
+                            + "wrong pictures, upload plugins/GachaCrate/pack/GachaCrate-pack.zip again and run /gacha admin pack send.");
+                }
+                for (Player p : Bukkit.getOnlinePlayers()) send(p);
+            });
+        });
     }
 
     // ------------------------------------------------------------------ players
@@ -180,10 +225,11 @@ public class PackManager implements Listener {
         String prompt = Text.color(plugin.getConfig().getString("pack.prompt",
                 "&6GachaCrate &7uses a small resource pack for its menus and pull animation."));
         boolean force = plugin.getConfig().getBoolean("pack.force", false);
+        byte[] hash = mode.equals("url") ? urlHash : result.sha1();   // null = no fingerprint check
         try {
-            player.addResourcePack(PACK_ID, url, result.sha1(), prompt, force);   // 1.20.3+: stacks with other packs
+            player.addResourcePack(PACK_ID, url, hash, prompt, force);   // 1.20.3+: stacks with other packs
         } catch (NoSuchMethodError e) {
-            player.setResourcePack(url, result.sha1(), prompt, force);
+            player.setResourcePack(url, hash, prompt, force);
         }
     }
 
@@ -244,6 +290,13 @@ public class PackManager implements Listener {
             if (!s.equals("DECLINED")) plugin.getLogger().warning("Pack: " + event.getPlayer().getName()
                     + " couldn't load the resource pack (" + s + "). Check that " + url + " opens in a browser.");
         }
+    }
+
+    /** Checks the link again (url mode) and sends the pack to everyone online. */
+    public void recheck() {
+        if (result == null) return;
+        if (mode.equals("url") && url != null) checkLink(url, result);
+        else for (Player p : Bukkit.getOnlinePlayers()) send(p);
     }
 
     public void shutdown() {

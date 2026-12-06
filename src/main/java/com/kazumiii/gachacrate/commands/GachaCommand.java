@@ -356,8 +356,8 @@ public class GachaCommand implements TabExecutor {
                         : "&aPack built (" + pack.getResult().zip().length / 1024 + " KB). Sent to everyone online."));
             }
             case "send" -> {
-                for (Player p : Bukkit.getOnlinePlayers()) pack.send(p);
-                Text.send(s, "&aSent the pack to everyone online.");
+                pack.recheck();
+                Text.send(s, "&aChecking the link and sending the pack to everyone online.");
             }
             default -> {
                 var r = pack.getResult();
