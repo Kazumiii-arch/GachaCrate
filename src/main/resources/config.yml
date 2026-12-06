@@ -1,177 +1,48 @@
 # ========================================================================
-# GachaCrate by Kazumiii - Main Configuration
+# GachaCrate 3 by Kazumiii
 # ========================================================================
-# Crates themselves are created and edited in-game with /gacha (saved in crates.yml).
-# Use /gacha reload after changing this file.
+# Banners and rewards live in banners.yml and rewards.yml (edit them in-game with /gacha admin).
+# Use /gacha reload after changing any of these files.
 
-# Shown in front of plugin messages. Use '&' for color codes and '&#RRGGBB' for hex colors.
-prefix: "&2&lGacha&a&lCrate &8» &r"
+# Shown in front of plugin messages. '&' color codes and '&#RRGGBB' hex colors work.
+prefix: "&6&lGacha &8» &r"
 
-# --- KEY APPEARANCE ---
-key-appearance:
-  # Any item material: https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Material.html
-  material: "TRIPWIRE_HOOK"
-  # Give keys an enchantment glow.
-  glowing: true
-
-# --- OPENING ---
-opening:
-  # Sneak + right-click with a stack of keys to open several at once, without the animation.
-  mass-open:
-    enabled: true
-    max-per-click: 64
-  # How long (in ticks, 20 = 1 second) the reward stays on screen after an animation.
-  close-delay-ticks: 40
-  # Players can close the animation early. The reward is given instantly.
-  allow-skip: true
-  # Seconds a player must wait between openings (anti-spam). 0 = off. Bypass: gacha.bypass.cooldown
-  cooldown-seconds: 0
-
-# --- CRATE PARTICLES ---
-# Choose each crate's particle and shape in its settings menu (Idle Particles).
-particles:
-  enabled: true
-  # Only draw particles when a player is this close (blocks). Lower = less work on big servers.
-  view-distance: 32
-
-# --- REVEAL EFFECTS ---
-effects:
-  # Play the totem-of-undying screen animation when someone wins the best rarity.
-  totem-on-best-rarity: true
+# --- GEMS (the pull currency) ---
+gems:
+  # What gems are called in messages.
+  name: "&dGems"
+  # Gems a brand-new player starts with (enough for one 10-pull = 1600 with default prices). 0 = none.
+  starting: 1600
+  # Free gems players can claim once a day with /gacha daily. 0 = off. Resets at midnight (server time).
+  daily: 160
 
 # --- ANNOUNCEMENTS ---
-# The minimum rarity (from the list below) that is announced to the whole server.
-broadcast-minimum-rarity: "MYTHIC"
-# Launch a harmless firework when an announced reward is won.
-broadcast-firework: true
+messages:
+  # Sent to everyone when someone pulls a 5-star. Leave empty to turn off.
+  # %player% %reward% %banner% %pity%
+  broadcast-5-star: "&6✦ &e%player% &7pulled &r%reward% &7on %banner% &8(pity %pity%)&7!"
 
-# --- DAILY FREE KEYS ---
-# Set how many free keys a crate gives per day in its settings menu (/gacha edit <crate>).
-# Players claim them with /gacha daily or from the /gacha menu. Resets at midnight (server time).
-daily:
-  # Tell players on join when they have keys to claim.
-  join-reminder: true
-
-# --- KEY SHOP (needs Vault + an economy plugin like EssentialsX) ---
-# Set a crate's key price in its settings menu. Players buy with /gacha shop or /gacha buy.
-shop:
-  max-keys-per-purchase: 64
-
-# --- WIN HISTORY ---
+# --- HISTORY ---
 history:
-  # How many recent wins each player can see in /gacha history.
-  per-player: 15
-  # How many wins the server-wide "Recent Big Wins" feed keeps (/gacha wins).
-  server-wide: 30
-  # Only wins of this rarity or better go into the server-wide feed.
-  server-wide-minimum-rarity: "EPIC"
+  # How many recent pulls each player keeps (shown in /gacha history).
+  keep: 100
+  # Also write every pull to plugins/GachaCrate/logs/pulls-<month>.log (handy for support).
+  log-file: true
+
+# --- SAVING ---
+# Player data is saved on quit and every few minutes. 0 = only on quit and shutdown.
+autosave-minutes: 5
+
+# --- BACKUPS of rewards.yml and banners.yml (plugins/GachaCrate/backups) ---
+backups:
+  enabled: true
+  # At most one automatic backup per this many minutes, made right before a file is changed.
+  interval-minutes: 30
+  # How many backups to keep. Older ones are deleted.
+  keep: 20
 
 # --- UPDATES ---
 update-checker:
-  # Check GitHub for new GachaCrate versions and tell the console.
   enabled: true
-  # Also tell admins (permission gacha.admin.update) when they join.
   notify-admins: true
   github-repository: "Kazumiii-arch/GachaCrate"
-
-# --- LOGGING ---
-logging:
-  # Write every win to plugins/GachaCrate/logs/wins-<date>.log (useful for support tickets).
-  wins-to-file: true
-
-# --- ADMIN MENUS ---
-menus:
-  # Play a soft click when pressing menu buttons, and a ding when something is saved.
-  click-sound: true
-
-# --- BACKUPS ---
-# Copies of crates.yml and locations.yml in plugins/GachaCrate/backups/.
-# Restore from /gacha backup or the Backups button in the admin dashboard.
-backups:
-  enabled: true
-  # While crates are being edited, make at most one automatic backup per this many minutes.
-  # A backup is also made every time the server starts.
-  interval-minutes: 30
-  # How many backups to keep. The oldest are deleted.
-  keep: 20
-
-# --- DATA ---
-# How often player data (pity, stats) is saved, in minutes. 0 = only on quit/shutdown.
-autosave-minutes: 5
-
-# --- HOLOGRAMS (needs a hologram plugin) ---
-hologram:
-  # auto            = DecentHolograms if installed, otherwise FancyHolograms
-  # decentholograms = always use DecentHolograms
-  # fancyholograms  = always use FancyHolograms (2.x)
-  # commands        = any other hologram plugin, using the console commands below
-  # none            = no holograms
-  provider: auto
-  # Height above the crate block.
-  height: 2.2
-  # Lines above every crate. '&' colors and '&#RRGGBB' hex colors work (if your hologram plugin supports them).
-  # {crate} = crate name, {rewards} = number of rewards, {price} = key price.
-  # PlaceholderAPI placeholders work too, e.g. %gachacrate_keys_{id}% shows each player their own keys.
-  lines:
-    - "{crate}"
-    - "&7{rewards} rewards inside"
-    - "&aLeft-Click &7to preview"
-    - "&aRight-Click &7with a key to open"
-  # Extra line for crates with pity. Shows each player their own counter (needs PlaceholderAPI).
-  pity-line: "%gachacrate_pity_text_{id}%"
-  # Used instead when PlaceholderAPI isn't installed.
-  pity-line-no-papi: "&dGuaranteed {rarity} &dwithin {threshold} opens"
-  # Shown instead of the pity line while a crate is closed for maintenance.
-  closed-line: "&c&lClosed for maintenance"
-
-  # Only for provider: commands. Run from the console.
-  # {name} = hologram name, {world} {x} {y} {z} = location, {line} = one line (add-line), {line1} {line2}... , {lines}.
-  commands:
-    create:
-      - "examplehologram create {name} {world} {x} {y} {z}"
-    add-line:
-      - "examplehologram addline {name} {line}"
-    delete:
-      - "examplehologram delete {name}"
-
-# --- MESSAGES ---
-# Use '&' for color codes.
-# {player} = player name, {reward} = reward name, {rarity} = rarity name, {crate} = crate name.
-messages:
-  win: "&aYou won {reward}&a!"
-  broadcast: "&6{player} &7won {reward} &7({rarity}&7) from the {crate}&7 crate!"
-  first-key-welcome:
-    - "&e&l---------------------------------"
-    - "&6&lWelcome to Gacha Crates!"
-    - ""
-    - "&fYou've received your first key, {player}!"
-    - "&fTo use it, &bright-click a crate block &fwhile holding the key,"
-    - "&for right-click in the air if the crate allows it."
-    - ""
-    - "&7Preview rewards with &e/gacha view <crate>"
-    - "&e&l---------------------------------"
-
-# --- RARITIES ---
-# 'order' decides which rarities are better. Higher = better.
-# Used for sorting, announcements and the pity system.
-rarities:
-  COMMON:
-    display-name: "&fCommon"
-    color: "WHITE"
-    order: 1
-  RARE:
-    display-name: "&9Rare"
-    color: "BLUE"
-    order: 2
-  EPIC:
-    display-name: "&5Epic"
-    color: "DARK_PURPLE"
-    order: 3
-  MYTHIC:
-    display-name: "&6Mythic"
-    color: "GOLD"
-    order: 4
-  DIVINE:
-    display-name: "&bDivine"
-    color: "AQUA"
-    order: 5

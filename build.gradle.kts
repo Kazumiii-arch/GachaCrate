@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.kazumiii"
-version = "2.5.0"
+version = "3.0.0"
 
 repositories {
     mavenCentral()
@@ -16,7 +16,7 @@ repositories {
 
 dependencies {
     // Provided by the server at runtime.
-    compileOnly("org.spigotmc:spigot-api:1.20.1-R0.1-SNAPSHOT")
+    compileOnly("org.spigotmc:spigot-api:1.20.4-R0.1-SNAPSHOT")
 
     // Optional integrations (soft dependencies, only needed to compile).
     compileOnly("me.clip:placeholderapi:2.11.6")
@@ -24,6 +24,11 @@ dependencies {
     compileOnly("com.github.MilkBowl:VaultAPI:1.7.1") {
         isTransitive = false // It would pull in an old Bukkit version.
     }
+
+    // Tests for the pull math (no server needed).
+    testImplementation(platform("org.junit:junit-bom:5.10.2"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 java {
@@ -44,6 +49,11 @@ tasks {
         filesMatching("plugin.yml") {
             expand(props)
         }
+    }
+
+    test {
+        useJUnitPlatform()
+        testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
     }
 
     jar {

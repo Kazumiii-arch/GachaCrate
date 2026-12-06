@@ -17,16 +17,16 @@ import java.util.logging.Level;
 import java.util.regex.Pattern;
 
 /**
- * Keeps copies of crates.yml and locations.yml in plugins/GachaCrate/backups/, so a bad edit
+ * Keeps copies of rewards.yml and banners.yml in plugins/GachaCrate/backups/, so a bad edit
  * (or a deleted crate) can be undone with /gacha backup restore or the Backups menu.
  * <p>
  * A backup is made automatically when the plugin starts and, at most once per interval,
- * right before crates.yml is overwritten. Old backups are removed when there are too many.
+ * right before rewards.yml or banners.yml is overwritten. Old backups are removed when there are too many.
  */
 public class BackupManager {
 
     /** Files that are backed up, relative to the plugin folder. */
-    private static final String[] FILES = {"crates.yml", "locations.yml"};
+    private static final String[] FILES = {"rewards.yml", "banners.yml"};
 
     private static final DateTimeFormatter NAME = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss", Locale.ROOT);
     private static final Pattern SAFE_NAME = Pattern.compile("^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,63}$");
@@ -44,9 +44,9 @@ public class BackupManager {
         return plugin.getConfig().getBoolean("backups.enabled", true);
     }
 
-    /** Called right before crates.yml is replaced. Makes a backup if the last one is old enough. */
-    public void backupIfDue(File cratesFile) {
-        if (!enabled() || !cratesFile.exists()) return;
+    /** Called right before a data file is replaced. Makes a backup if the last one is old enough. */
+    public void backupIfDue(File dataFile) {
+        if (!enabled() || !dataFile.exists()) return;
         long interval = Math.max(1, plugin.getConfig().getLong("backups.interval-minutes", 30)) * 60_000L;
         long now = System.currentTimeMillis();
         if (now - lastAutoBackup < interval) return;
@@ -110,21 +110,6 @@ public class BackupManager {
         return names;
     }
 
-    /** Number of crates stored in a backup (for menus), or -1 if unknown. */
-    public int countCrates(String name) {
-        File file = new File(new File(folder, name), "crates.yml");
-        if (!file.exists()) return -1;
-        org.bukkit.configuration.ConfigurationSection crates =
-                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file).getConfigurationSection("crates");
-        return crates == null ? 0 : crates.getKeys(false).size();
-    }
-
-    /**
-     * Puts a backup's files back and reloads the plugin. The current files are backed up first,
-     * so a restore can itself be undone.
-     *
-     * @return null on success, otherwise an error message
-     */
     public String restore(String name) {
         if (name == null || !SAFE_NAME.matcher(name).matches()) return "Invalid backup name.";
         File source = new File(folder, name);

@@ -3,27 +3,23 @@ version: '${version}'
 main: com.kazumiii.gachacrate.GachaCrate
 api-version: '1.20'
 author: Kazumiii
-description: Gacha crates with in-game editing, pity, daily keys, a key shop, leaderboards and animations.
+description: Banner gacha with pity, rate-up rewards, 10-pulls, gems, pull history and picture cards.
 website: https://github.com/Kazumiii-arch/GachaCrate
 
 softdepend: [PlaceholderAPI, Vault, DecentHolograms, FancyHolograms]
 
 commands:
   gacha:
-    description: Main command for GachaCrate.
+    description: Banners, pulls, rates, pity and gems.
     usage: /gacha help
-    aliases: [gc, crate, crates]
+    aliases: [wish, gc]
 
 # ----------------------------------------------------------------------
-# Permission groups. Give a rank one of these to grant everything inside.
 #   gacha.*      everything
-#   gacha.admin  all admin commands
 #   gacha.user   all player features (everyone has it by default)
-#   gacha.bypass all bypasses (cooldown, time limits, closed crates)
+#   gacha.admin  all admin commands
 #
-# Per-crate:  gacha.user.open.<crate>   (everyone by default; negate to lock a crate)
-# Rank perks: gacha.daily.multiplier.<n>   e.g. .2 = double daily keys
-#             gacha.massopen.<n>           e.g. .128 = open up to 128 keys at once
+# Every banner is open to everyone. To lock one, set gacha.pull.<banner> to false.
 # ----------------------------------------------------------------------
 permissions:
   gacha.*:
@@ -32,133 +28,23 @@ permissions:
     children:
       gacha.admin: true
       gacha.user: true
-      gacha.bypass: true
-
-  gacha.admin:
-    description: All admin commands.
-    default: op
-    children:
-      gacha.admin.edit: true
-      gacha.admin.create: true
-      gacha.admin.delete: true
-      gacha.admin.additem: true
-      gacha.admin.addcmd: true
-      gacha.admin.givekey: true
-      gacha.admin.open: true
-      gacha.admin.setblock: true
-      gacha.admin.stats.other: true
-      gacha.admin.history.other: true
-      gacha.admin.resetpity: true
-      gacha.admin.reload: true
-      gacha.admin.update: true
-      gacha.admin.backup: true
 
   gacha.user:
     description: All player features.
     default: true
     children:
-      gacha.user.menu: true
-      gacha.user.view: true
-      gacha.user.open.*: true
-      gacha.user.massopen: true
-      gacha.user.daily: true
-      gacha.user.shop: true
-      gacha.user.keys: true
-      gacha.user.history: true
-      gacha.user.top: true
-      gacha.user.stats.self: true
+      gacha.pull: true
 
-  gacha.bypass:
-    description: All bypasses.
+  gacha.pull:
+    description: Pull on banners.
+    default: true
+
+  gacha.admin:
+    description: All admin commands.
     default: op
     children:
-      gacha.bypass.cooldown: true
-      gacha.bypass.timelimit: true
-      gacha.bypass.disabled: true
+      gacha.admin.view: true
 
-  # --- Admin ---
-  gacha.admin.edit:
-    description: Use the admin menu, /gacha edit and /gacha list.
-    default: op
-  gacha.admin.create:
-    description: Create crates and the starter crates (/gacha setup).
-    default: op
-  gacha.admin.delete:
-    description: Delete crates.
-    default: op
-  gacha.admin.additem:
-    description: Add the held item as a reward.
-    default: op
-  gacha.admin.addcmd:
-    description: Add command rewards.
-    default: op
-  gacha.admin.givekey:
-    description: Give keys (also to offline players).
-    default: op
-  gacha.admin.open:
-    description: Open crates for free with /gacha open.
-    default: op
-  gacha.admin.setblock:
-    description: Set and remove crate blocks.
-    default: op
-  gacha.admin.stats.other:
-    description: See other players' stats.
-    default: op
-  gacha.admin.history.other:
-    description: See other players' wins.
-    default: op
-  gacha.admin.resetpity:
-    description: Reset a player's pity.
-    default: op
-  gacha.admin.reload:
-    description: Reload the plugin.
-    default: op
-  gacha.admin.update:
-    description: Get told on join when a new version is out.
-    default: op
-  gacha.admin.backup:
-    description: Create and restore crate backups.
-    default: op
-
-  # --- Player ---
-  gacha.user.menu:
-    description: Open the player menu with /gacha.
-    default: true
-  gacha.user.view:
-    description: Preview crate rewards.
-    default: true
-  gacha.user.open.*:
-    description: Open every crate.
-    default: true
-  gacha.user.massopen:
-    description: Sneak + right-click to open many keys at once.
-    default: true
-  gacha.user.daily:
-    description: Claim daily free keys.
-    default: true
-  gacha.user.shop:
-    description: Buy keys in the shop.
-    default: true
-  gacha.user.keys:
-    description: See your keys with /gacha keys.
-    default: true
-  gacha.user.history:
-    description: See your wins and the server's big wins.
-    default: true
-  gacha.user.top:
-    description: See the leaderboard.
-    default: true
-  gacha.user.stats.self:
-    description: See your own stats.
-    default: true
-
-  # --- Bypass ---
-  gacha.bypass.cooldown:
-    description: Ignore the opening cooldown.
-    default: op
-  gacha.bypass.timelimit:
-    description: Open time-limited crates at any time.
-    default: op
-  gacha.bypass.disabled:
-    description: Open crates that are closed for maintenance (for testing).
+  gacha.admin.view:
+    description: See other players' gems, pity and history.
     default: op
