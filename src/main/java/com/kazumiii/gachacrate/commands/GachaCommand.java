@@ -5,7 +5,6 @@ import com.kazumiii.gachacrate.gacha.Banner;
 import com.kazumiii.gachacrate.gacha.GachaException;
 import com.kazumiii.gachacrate.gacha.GachaReward;
 import com.kazumiii.gachacrate.gacha.PullResult;
-import com.kazumiii.gachacrate.gacha.PullService;
 import com.kazumiii.gachacrate.gacha.engine.Odds;
 import com.kazumiii.gachacrate.gacha.engine.PityState;
 import com.kazumiii.gachacrate.gacha.engine.Rules;
@@ -45,8 +44,18 @@ public class GachaCommand implements TabExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length == 0 && sender instanceof Player p) {
+            com.kazumiii.gachacrate.guis.BannerMenu.openDefault(p);
+            return true;
+        }
         String sub = args.length == 0 ? "banners" : args[0].toLowerCase(Locale.ROOT);
         switch (sub) {
+            case "menu", "open" -> {
+                if (!(sender instanceof Player p)) return true;
+                Banner b = args.length >= 2 ? plugin.getBanners().get(args[1]) : null;
+                if (b != null && b.isActive(LocalDateTime.now())) new com.kazumiii.gachacrate.guis.BannerMenu(p, b).open();
+                else com.kazumiii.gachacrate.guis.BannerMenu.openDefault(p);
+            }
             case "banners", "list" -> banners(sender, label);
             case "pull", "wish", "roll" -> pull(sender, label, args);
             case "rates", "odds", "info" -> rates(sender, label, args);
@@ -58,8 +67,10 @@ public class GachaCommand implements TabExecutor {
             case "reload" -> admin(sender, label, new String[]{"reload"});
             case "help" -> help(sender, label);
             default -> {
-                // "/gacha dawnfire" is a shortcut for the banner's rates.
-                if (plugin.getBanners().get(sub) != null) rates(sender, label, new String[]{"rates", sub});
+                // "/gacha dawnfire" opens that banner.
+                Banner b = plugin.getBanners().get(sub);
+                if (b != null && sender instanceof Player p && b.isActive(LocalDateTime.now())) new com.kazumiii.gachacrate.guis.BannerMenu(p, b).open();
+                else if (b != null) rates(sender, label, new String[]{"rates", sub});
                 else help(sender, label);
             }
         }
@@ -70,6 +81,7 @@ public class GachaCommand implements TabExecutor {
     private void help(CommandSender s, String label) {
         s.sendMessage(Text.color("&8&m                                    "));
         s.sendMessage(Text.color("  &6&lGacha &7— pull on banners for rewards"));
+        line(s, label, "", "open the wish screen");
         line(s, label, "banners", "banners running now");
         line(s, label, "pull <banner> [1|10]", "pull once or ten times");
         line(s, label, "rates <banner>", "odds, pity and rewards");
@@ -131,27 +143,10 @@ public class GachaCommand implements TabExecutor {
         }
         try {
             List<PullResult> results = plugin.getPullService().pull(player, banner, count);
-            show(player, banner, results);
+            com.kazumiii.gachacrate.guis.PullAnimation.play(player, banner, results);
         } catch (GachaException e) {
             Text.send(player, e.getMessage());
         }
-    }
-
-    /** Chat results (the animated screen replaces this in the menus). */
-    private void show(Player p, Banner banner, List<PullResult> results) {
-        p.sendMessage(Text.color("&8&m                                    "));
-        p.sendMessage(Text.color("  " + banner.getDisplayName() + " &7· " + results.size() + "× pull"));
-        for (PullResult r : PullService.bestFirst(results)) {
-            String tag = r.stars() == 5 ? (r.featured() ? " &6&lRATE UP" : " &7(lost 50/50)") : r.featured() ? " &dRate up" : "";
-            p.sendMessage(Text.color("  " + GachaReward.starColor(r.stars()) + GachaReward.starText(r.stars())
-                    + " &r" + r.reward().getDisplayName() + tag));
-        }
-        Profile profile = plugin.getProfiles().get(p);
-        PityState st = profile.pity(banner.getPityGroup());
-        p.sendMessage(Text.color("  &7Pity &f" + st.pity5 + "&7/" + banner.getRules().hardPity5
-                + (st.guaranteed5 ? " &6· next 5★ is rate up" : "") + " &8· &d"
-                + Text.number(profile.getGems()) + " " + Text.strip(plugin.getPullService().gemName()) + " &7left"));
-        p.sendMessage(Text.color("&8&m                                    "));
     }
 
     private void rates(CommandSender s, String label, String[] args) {
@@ -278,6 +273,7 @@ public class GachaCommand implements TabExecutor {
                 Text.send(s, name == null ? "&cNothing to back up." : "&aSaved backup &f" + name);
             }
             case "simulate" -> simulate(s, label, a);
+            case "pack" -> pack(s, a);
             default -> {
                 s.sendMessage(Text.color("&8&m                                    "));
                 s.sendMessage(Text.color("  &6&lGacha admin"));
@@ -285,6 +281,7 @@ public class GachaCommand implements TabExecutor {
                 line(s, label, "admin resetpity <player> [group]", "reset pity");
                 line(s, label, "admin simulate <banner> [pulls]", "test the odds without giving anything");
                 line(s, label, "admin backup", "back up rewards.yml and banners.yml");
+                line(s, label, "admin pack [rebuild|send]", "resource pack status, rebuild after changing art");
                 line(s, label, "admin reload", "reload config and files");
                 s.sendMessage(Text.color("&8&m                                    "));
             }
@@ -347,6 +344,29 @@ public class GachaCommand implements TabExecutor {
             prof.markDirty();
         });
         Text.send(s, "&aReset " + (group == null ? "all pity" : "pity group &f" + group) + " &afor " + name(target) + ".");
+    }
+
+    private void pack(CommandSender s, String[] a) {
+        var pack = plugin.getPack();
+        String what = a.length >= 2 ? a[1].toLowerCase(Locale.ROOT) : "status";
+        switch (what) {
+            case "rebuild" -> {
+                Text.send(s, "&7Building the pack...");
+                pack.rebuild(() -> Text.send(s, pack.getResult() == null ? "&cBuild failed, see the console."
+                        : "&aPack built (" + pack.getResult().zip().length / 1024 + " KB). Sent to everyone online."));
+            }
+            case "send" -> {
+                for (Player p : Bukkit.getOnlinePlayers()) pack.send(p);
+                Text.send(s, "&aSent the pack to everyone online.");
+            }
+            default -> {
+                var r = pack.getResult();
+                Text.send(s, "&7Mode: &f" + pack.getMode() + " &8· &7built: " + (r == null ? "&cno" : "&a" + r.zip().length / 1024 + " KB")
+                        + " &8· &7link: &f" + (pack.getUrl() == null ? "none" : pack.getUrl()));
+                if (s instanceof Player p) Text.send(s, "&7You " + (pack.has(p) ? "&ahave it loaded" : "&cdon't have it loaded")
+                        + "&7 (plain menus are used without it).");
+            }
+        }
     }
 
     /** Runs pulls on a copy of fresh pity, to show owners what their odds really give. Nothing is handed out. */
@@ -444,7 +464,8 @@ public class GachaCommand implements TabExecutor {
         } else if (args.length == 3 && args[0].equalsIgnoreCase("pull")) {
             out.addAll(List.of("1", "10"));
         } else if (args[0].equalsIgnoreCase("admin") && s.hasPermission("gacha.admin")) {
-            if (args.length == 2) out.addAll(List.of("gems", "resetpity", "simulate", "backup", "reload"));
+            if (args.length == 2) out.addAll(List.of("gems", "resetpity", "simulate", "backup", "pack", "reload"));
+            else if (args.length == 3 && args[1].equalsIgnoreCase("pack")) out.addAll(List.of("status", "rebuild", "send"));
             else if (args.length == 3 && args[1].equalsIgnoreCase("gems")) out.addAll(List.of("give", "take", "set"));
             else if (args.length == 3 && args[1].equalsIgnoreCase("simulate")) for (Banner b : plugin.getBanners().all()) out.add(b.getId());
             else if ((args.length == 4 && args[1].equalsIgnoreCase("gems")) || (args.length == 3 && args[1].equalsIgnoreCase("resetpity"))) {

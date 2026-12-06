@@ -22,6 +22,38 @@ messages:
   # %player% %reward% %banner% %pity%
   broadcast-5-star: "&6✦ &e%player% &7pulled &r%reward% &7on %banner% &8(pity %pity%)&7!"
 
+# --- RESOURCE PACK (menu art, cards and the wish animation) ---
+# Pictures live in plugins/GachaCrate/art (see the README there). After changing them: /gacha admin pack rebuild
+# Players without the pack (declined it, Bedrock) still get working, plainer menus.
+pack:
+  # self   = this plugin hosts the pack itself (needs one extra open port on your host)
+  # url    = upload plugins/GachaCrate/pack/GachaCrate-pack.zip anywhere with a direct link and paste it in 'url'
+  # merged = you merge that zip into your own server pack (ItemsAdder, Oraxen, Nexo...)
+  # off    = no pack, plain menus for everyone
+  mode: self
+  self-host:
+    # Your server's public IP or domain, as players type it (without the Minecraft port).
+    public-address: ""
+    port: 8163
+    bind: "0.0.0.0"
+  url: ""
+  # Kick players who decline the pack.
+  force: false
+  prompt: "&6GachaCrate &7uses a small resource pack for its menus and wish animation."
+  send-delay-ticks: 20
+  # The pack draws pictures with private-use characters starting here. Change it only if
+  # another plugin's pack uses the same characters (pictures show up wrong).
+  first-character: 59904
+
+# --- WISH ANIMATION ---
+animation:
+  # The shooting star before the reveal. Players without the pack never see it.
+  enabled: true
+
+# --- MENUS ---
+menus:
+  click-sound: true
+
 # --- HISTORY ---
 history:
   # How many recent pulls each player keeps (shown in /gacha history).

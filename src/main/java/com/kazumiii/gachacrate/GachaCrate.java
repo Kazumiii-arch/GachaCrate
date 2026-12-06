@@ -11,6 +11,7 @@ import com.kazumiii.gachacrate.guis.Menu;
 import com.kazumiii.gachacrate.guis.MenuListener;
 import com.kazumiii.gachacrate.holograms.GachaPlaceholders;
 import com.kazumiii.gachacrate.listeners.ProfileListener;
+import com.kazumiii.gachacrate.pack.PackManager;
 import com.kazumiii.gachacrate.profile.ProfileManager;
 import com.kazumiii.gachacrate.util.UpdateChecker;
 import org.bukkit.command.PluginCommand;
@@ -32,6 +33,7 @@ public final class GachaCrate extends JavaPlugin {
     private ProfileManager profiles;
     private PullService pullService;
     private PullLog pullLog;
+    private PackManager pack;
     private boolean placeholderApiEnabled;
 
     @Override
@@ -67,6 +69,10 @@ public final class GachaCrate extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new MenuListener(), this);
         getServer().getPluginManager().registerEvents(new ProfileListener(this), this);
 
+        pack = new PackManager(this);
+        getServer().getPluginManager().registerEvents(pack, this);
+        pack.rebuild(null);
+
         UpdateChecker updateChecker = new UpdateChecker(this);
         getServer().getPluginManager().registerEvents(updateChecker, this);
         updateChecker.start();
@@ -101,6 +107,7 @@ public final class GachaCrate extends JavaPlugin {
             profiles.stopAutosave();
             profiles.saveAll();
         }
+        if (pack != null) pack.shutdown();
         getLogger().info("GachaCrate disabled.");
     }
 
@@ -111,6 +118,7 @@ public final class GachaCrate extends JavaPlugin {
         reloadConfig();
         loadContent();
         profiles.startAutosave();
+        pack.rebuild(null);
     }
 
     public static GachaCrate getInstance() { return instance; }
@@ -120,5 +128,6 @@ public final class GachaCrate extends JavaPlugin {
     public ProfileManager getProfiles() { return profiles; }
     public PullService getPullService() { return pullService; }
     public PullLog getPullLog() { return pullLog; }
+    public PackManager getPack() { return pack; }
     public boolean isPlaceholderApiEnabled() { return placeholderApiEnabled; }
 }
