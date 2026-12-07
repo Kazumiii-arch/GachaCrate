@@ -11,7 +11,7 @@ import org.bukkit.plugin.RegisteredServiceProvider;
  * The economy is looked up when first needed, because economy plugins (EssentialsX, CMI, ...)
  * may register after GachaCrate has started.
  */
-final class EconomyHook {
+public final class EconomyHook {
 
     private Economy economy;
 
@@ -23,30 +23,30 @@ final class EconomyHook {
         return economy;
     }
 
-    boolean isReady() {
+    public boolean isReady() {
         return economy() != null;
     }
 
-    double balance(OfflinePlayer player) {
+    public double balance(OfflinePlayer player) {
         return economy().getBalance(player);
     }
 
-    boolean has(OfflinePlayer player, double amount) {
+    public boolean has(OfflinePlayer player, double amount) {
         return economy().has(player, amount);
     }
 
     /** Returns null on success, or an error message. */
-    String withdraw(OfflinePlayer player, double amount) {
+    public String withdraw(OfflinePlayer player, double amount) {
         EconomyResponse response = economy().withdrawPlayer(player, amount);
         if (response.transactionSuccess()) return null;
         return response.errorMessage == null || response.errorMessage.isEmpty() ? "Payment failed." : response.errorMessage;
     }
 
-    void refund(OfflinePlayer player, double amount) {
+    public void refund(OfflinePlayer player, double amount) {
         economy().depositPlayer(player, amount);
     }
 
-    String format(double amount) {
+    public String format(double amount) {
         return economy().format(amount);
     }
 }

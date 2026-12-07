@@ -3,24 +3,17 @@ version: '${version}'
 main: com.kazumiii.gachacrate.GachaCrate
 api-version: '1.20'
 author: Kazumiii
-description: Gacha crates with pity, rate-up rewards, 10-pulls, gems, holograms and an altar summon animation.
+description: Gacha crates with pity, rate-up rewards, 10-pulls, gems, holograms, an in-game editor and five wish animations.
 website: https://github.com/Kazumiii-arch/GachaCrate
 
 softdepend: [PlaceholderAPI, Vault, DecentHolograms, FancyHolograms]
 
 commands:
   gacha:
-    description: Banners, pulls, rates, pity and gems.
+    description: Wish menu, banners, pity, history, gems and the admin editor.
     usage: /gacha help
-    aliases: [wish, gc]
+    aliases: [wish, gc, crates]
 
-# ----------------------------------------------------------------------
-#   gacha.*      everything
-#   gacha.user   all player features (everyone has it by default)
-#   gacha.admin  all admin commands
-#
-# Every banner is open to everyone. To lock one, set gacha.pull.<banner> to false.
-# ----------------------------------------------------------------------
 permissions:
   gacha.*:
     description: Everything in GachaCrate.
@@ -30,20 +23,25 @@ permissions:
       gacha.user: true
 
   gacha.user:
-    description: All player features.
+    description: All player features (wish, menus, daily gems, shop).
     default: true
     children:
       gacha.pull: true
 
   gacha.pull:
-    description: Pull on banners.
+    description: Pull on banners. Lock one banner with gacha.pull.<banner> set to false.
     default: true
 
   gacha.admin:
-    description: All admin commands.
+    description: All admin features.
     default: op
     children:
+      gacha.admin.edit: true
       gacha.admin.view: true
+
+  gacha.admin.edit:
+    description: Open the editor, place and remove crates, change gems and pity, reload.
+    default: op
 
   gacha.admin.view:
     description: See other players' gems, pity and history.

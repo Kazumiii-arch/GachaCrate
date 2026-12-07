@@ -36,6 +36,7 @@ public final class GachaCrate extends JavaPlugin {
     private PullService pullService;
     private PullLog pullLog;
     private CrateManager crates;
+    private com.kazumiii.gachacrate.shop.GemShop gemShop;
     private HologramManager holograms;
     private boolean placeholderApiEnabled;
 
@@ -72,6 +73,7 @@ public final class GachaCrate extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new MenuListener(), this);
         getServer().getPluginManager().registerEvents(new ProfileListener(this), this);
 
+        gemShop = new com.kazumiii.gachacrate.shop.GemShop(this);
         crates = new CrateManager(this);
         crates.load();
         holograms = new HologramManager(this);
@@ -139,6 +141,7 @@ public final class GachaCrate extends JavaPlugin {
     public PullService getPullService() { return pullService; }
     public PullLog getPullLog() { return pullLog; }
     public CrateManager getCrates() { return crates; }
+    public com.kazumiii.gachacrate.shop.GemShop getGemShop() { return gemShop; }
     public HologramManager getHolograms() { return holograms; }
     public boolean isPlaceholderApiEnabled() { return placeholderApiEnabled; }
 }

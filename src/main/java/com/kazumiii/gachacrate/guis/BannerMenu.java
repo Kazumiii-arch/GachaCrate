@@ -98,8 +98,10 @@ public class BannerMenu extends Menu {
 
         button(38, wishItem(1, Material.AMETHYST_SHARD), e -> wish(1));
         button(42, wishItem(10, Material.AMETHYST_CLUSTER), e -> wish(10));
-        item(40, Items.of(Material.AMETHYST_BLOCK).name("&d" + Ui.number(profile().getGems()) + " "
-                + Text.strip(plugin().getPullService().gemName())).lore("&7Your balance").build());
+        boolean shop = plugin().getGemShop().available();
+        button(40, Items.of(Material.AMETHYST_BLOCK).name("&d" + Ui.number(profile().getGems()) + " "
+                + Text.strip(plugin().getPullService().gemName())).lore(shop ? List.of("&7Your balance", "", "&eClick to buy more")
+                : List.of("&7Your balance")).build(), shop ? e -> openLater(new GemShopMenu(player, new BannerMenu(player, banner, crate))) : null);
 
         button(47, Items.of(Material.BOOK).name("&eRewards & odds")
                 .lore("&7Every reward, the real odds", "&7and how pity works.").build(),

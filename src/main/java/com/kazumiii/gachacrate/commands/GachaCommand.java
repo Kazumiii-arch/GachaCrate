@@ -63,6 +63,11 @@ public class GachaCommand implements TabExecutor {
             case "history" -> history(sender, args);
             case "gems", "balance", "bal" -> gems(sender, label, args);
             case "daily" -> daily(sender);
+            case "shop", "buy" -> {
+                if (!(sender instanceof Player p)) return true;
+                if (!plugin.getGemShop().available()) Text.send(p, "&cThe gem shop isn't available on this server.");
+                else new com.kazumiii.gachacrate.guis.GemShopMenu(p, null).open();
+            }
             case "admin" -> admin(sender, label, Arrays.copyOfRange(args, 1, args.length));
             case "reload" -> admin(sender, label, new String[]{"reload"});
             case "help" -> help(sender, label);
@@ -89,6 +94,7 @@ public class GachaCommand implements TabExecutor {
         line(s, label, "history [page]", "your last pulls");
         line(s, label, "gems", "your " + Text.strip(plugin.getPullService().gemName()));
         if (plugin.getConfig().getInt("gems.daily", 0) > 0) line(s, label, "daily", "free daily " + Text.strip(plugin.getPullService().gemName()));
+        if (plugin.getGemShop().available()) line(s, label, "shop", "buy " + Text.strip(plugin.getPullService().gemName()) + " with money");
         if (s.hasPermission("gacha.admin")) line(s, label, "admin", "admin commands");
         s.sendMessage(Text.color("&8&m                                    "));
     }
@@ -259,8 +265,19 @@ public class GachaCommand implements TabExecutor {
             Text.send(s, "&cYou don't have permission.");
             return;
         }
+        if (a.length == 0 && s instanceof Player p) {
+            if (!p.hasPermission("gacha.admin.edit")) {
+                Text.send(p, "&cYou don't have permission to use the editor.");
+                return;
+            }
+            new com.kazumiii.gachacrate.guis.editor.AdminMenu(p).open();
+            return;
+        }
         String sub = a.length == 0 ? "help" : a[0].toLowerCase(Locale.ROOT);
         switch (sub) {
+            case "editor", "edit" -> {
+                if (s instanceof Player p) new com.kazumiii.gachacrate.guis.editor.AdminMenu(p).open();
+            }
             case "gems" -> adminGems(s, label, a);
             case "resetpity" -> resetPity(s, label, a);
             case "reload" -> {
@@ -279,6 +296,7 @@ public class GachaCommand implements TabExecutor {
             default -> {
                 s.sendMessage(Text.color("&8&m                                    "));
                 s.sendMessage(Text.color("  &6&lGacha admin"));
+                line(s, label, "admin", "open the editor (banners, rewards, odds, animations)");
                 line(s, label, "admin place <banner>", "turn the block you look at into a crate");
                 line(s, label, "admin remove", "remove the crate you look at (or sneak + break it)");
                 line(s, label, "admin crates", "list placed crates");
@@ -494,6 +512,7 @@ public class GachaCommand implements TabExecutor {
         List<String> out = new ArrayList<>();
         if (args.length == 1) {
             out.addAll(List.of("banners", "pull", "rates", "pity", "history", "gems", "help"));
+            if (plugin.getGemShop().available()) out.add("shop");
             if (plugin.getConfig().getInt("gems.daily", 0) > 0) out.add("daily");
             if (s.hasPermission("gacha.admin")) out.add("admin");
         } else if (args.length == 2 && List.of("pull", "rates", "wish", "odds").contains(args[0].toLowerCase(Locale.ROOT))) {
@@ -501,7 +520,7 @@ public class GachaCommand implements TabExecutor {
         } else if (args.length == 3 && args[0].equalsIgnoreCase("pull")) {
             out.addAll(List.of("1", "10"));
         } else if (args[0].equalsIgnoreCase("admin") && s.hasPermission("gacha.admin")) {
-            if (args.length == 2) out.addAll(List.of("place", "remove", "crates", "gems", "resetpity", "simulate", "backup", "reload"));
+            if (args.length == 2) out.addAll(List.of("editor", "help", "place", "remove", "crates", "gems", "resetpity", "simulate", "backup", "reload"));
             else if (args.length == 3 && args[1].equalsIgnoreCase("place")) for (Banner b : plugin.getBanners().all()) out.add(b.getId());
             else if (args.length == 3 && args[1].equalsIgnoreCase("gems")) out.addAll(List.of("give", "take", "set"));
             else if (args.length == 3 && args[1].equalsIgnoreCase("simulate")) for (Banner b : plugin.getBanners().all()) out.add(b.getId());
