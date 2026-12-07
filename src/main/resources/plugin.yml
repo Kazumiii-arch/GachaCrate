@@ -6,7 +6,7 @@ author: Kazumiii
 description: Gacha crates with pity, rate-up rewards, 10-pulls, gems, holograms and an altar summon animation.
 website: https://github.com/Kazumiii-arch/GachaCrate
 
-softdepend: [PlaceholderAPI, Vault]
+softdepend: [PlaceholderAPI, Vault, DecentHolograms, FancyHolograms]
 
 commands:
   gacha:

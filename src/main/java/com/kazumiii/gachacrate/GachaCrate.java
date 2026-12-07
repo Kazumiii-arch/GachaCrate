@@ -113,7 +113,7 @@ public final class GachaCrate extends JavaPlugin {
             profiles.stopAutosave();
             profiles.saveAll();
         }
-        com.kazumiii.gachacrate.anim.AltarAnimation.stopAll();
+        com.kazumiii.gachacrate.anim.WorldAnimation.stopAll();
         if (holograms != null) holograms.stop();
         getLogger().info("GachaCrate disabled.");
     }
@@ -121,7 +121,7 @@ public final class GachaCrate extends JavaPlugin {
     /** /gacha reload: config.yml, rewards.yml and banners.yml. Player data stays as it is. */
     public void reloadAll() {
         Menu.closeAll();
-        com.kazumiii.gachacrate.anim.AltarAnimation.stopAll();
+        com.kazumiii.gachacrate.anim.WorldAnimation.stopAll();
         profiles.saveAll();
         reloadConfig();
         loadContent();

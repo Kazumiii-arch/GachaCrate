@@ -7,6 +7,11 @@ import com.kazumiii.gachacrate.gacha.Banner;
 import com.kazumiii.gachacrate.gacha.GachaReward;
 import com.kazumiii.gachacrate.gacha.engine.PityState;
 import com.kazumiii.gachacrate.guis.Ui;
+import com.kazumiii.gachacrate.holograms.CommandHologramProvider;
+import com.kazumiii.gachacrate.holograms.DecentHologramsHook;
+import com.kazumiii.gachacrate.holograms.FancyHologramsHook;
+import com.kazumiii.gachacrate.holograms.HologramProvider;
+import com.kazumiii.gachacrate.holograms.MiniColors;
 import com.kazumiii.gachacrate.profile.Profile;
 import com.kazumiii.gachacrate.util.Text;
 import org.bukkit.Bukkit;
@@ -48,6 +53,10 @@ public class HologramManager implements Listener {
     private static final String TAG = "gachacrate_holo";
 
     private final GachaCrate plugin;
+    private HologramProvider external;            // null = built-in display entities
+    private final Map<String, String> externalLines = new HashMap<>();
+    private BukkitTask effects;
+    private int fxTick;
     private final Map<String, Shared> shared = new HashMap<>();
     private final Map<String, Map<UUID, TextDisplay>> personal = new HashMap<>();
     private BukkitTask task;
@@ -67,14 +76,43 @@ public class HologramManager implements Listener {
         stop();
         for (org.bukkit.World w : Bukkit.getWorlds()) {
             for (Entity e : w.getEntities()) if (e.getScoreboardTags().contains(TAG)) e.remove();
-            com.kazumiii.gachacrate.anim.AltarAnimation.cleanup(w);
+            com.kazumiii.gachacrate.anim.WorldAnimation.cleanup(w);
         }
+        external = pickProvider();
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::update, 20L, 10L);
+        effects = Bukkit.getScheduler().runTaskTimer(plugin, this::particles, 20L, 2L);
+    }
+
+    /** crates.hologram.provider: builtin, decentholograms, fancyholograms or commands. */
+    private HologramProvider pickProvider() {
+        String want = plugin.getConfig().getString("crates.hologram.provider", "builtin").toLowerCase(java.util.Locale.ROOT);
+        try {
+            switch (want) {
+                case "decentholograms", "decent", "dh" -> {
+                    if (Bukkit.getPluginManager().isPluginEnabled("DecentHolograms")) return new DecentHologramsHook();
+                    plugin.getLogger().warning("crates.hologram.provider is DecentHolograms but it isn't installed; using the built-in holograms.");
+                }
+                case "fancyholograms", "fancy", "fh" -> {
+                    if (Bukkit.getPluginManager().isPluginEnabled("FancyHolograms")) return new FancyHologramsHook();
+                    plugin.getLogger().warning("crates.hologram.provider is FancyHolograms but it isn't installed; using the built-in holograms.");
+                }
+                case "commands", "command", "custom" -> {
+                    return new CommandHologramProvider(plugin);
+                }
+                default -> {
+                }
+            }
+        } catch (Throwable t) {
+            plugin.getLogger().warning("Couldn't use " + want + " for holograms (" + t.getMessage() + "); using the built-in holograms.");
+        }
+        return null;
     }
 
     public void stop() {
         if (task != null) task.cancel();
+        if (effects != null) effects.cancel();
         task = null;
+        effects = null;
         for (PlacedCrate c : new ArrayList<>(plugin.getCrates().all())) remove(c);
         shared.clear();
         personal.clear();
@@ -82,6 +120,13 @@ public class HologramManager implements Listener {
 
     /** Removes one crate's hologram (it is rebuilt on the next update if the crate still exists). */
     public void remove(PlacedCrate c) {
+        if (externalLines.remove(c.key()) != null && external != null) {
+            try {
+                external.remove(externalName(c));
+            } catch (Throwable t) {
+                plugin.getLogger().warning("Hologram plugin couldn't remove " + externalName(c) + ": " + t.getMessage());
+            }
+        }
         Shared s = shared.remove(c.key());
         if (s != null) {
             if (s.text != null) s.text.remove();
@@ -98,13 +143,17 @@ public class HologramManager implements Listener {
     private void update() {
         tick++;
         if (!enabled()) return;
+        if (external != null) {
+            if (tick % 6 == 1) updateExternal();
+            return;
+        }
         double view = plugin.getConfig().getDouble("crates.hologram.view-distance", 32);
         double near = plugin.getConfig().getDouble("crates.hologram.personal-distance", 10);
         for (PlacedCrate c : plugin.getCrates().all()) {
             Banner banner = plugin.getBanners().get(c.banner());
             Location top = c.top();
             // Hidden while someone is wishing, so the hologram doesn't cover the altar animation.
-            if (top == null || !c.isLoaded() || banner == null || com.kazumiii.gachacrate.anim.AltarAnimation.isBusy(c)) {
+            if (top == null || !c.isLoaded() || banner == null || com.kazumiii.gachacrate.anim.WorldAnimation.isBusy(c)) {
                 remove(c);
                 continue;
             }
@@ -184,15 +233,96 @@ public class HologramManager implements Listener {
                 return true;
             });
 
-            // soft idle sparkle
-            if (plugin.getConfig().getBoolean("crates.particles", true) && open) {
-                Color col = banner.getType() == Banner.Type.LIMITED ? Ui.colorOf(5) : Ui.colorOf(3);
-                Fx.Audience all = new Fx.Audience(top.getWorld(), null);
-                double a = tick * 0.4;
-                Fx.dust(all, top.clone().add(Math.cos(a) * 0.7, -0.4 + Math.sin(tick * 0.3) * 0.3, Math.sin(a) * 0.7), col, 0.9f, 1, 0);
-                Fx.dust(all, top.clone().add(Math.cos(a + Math.PI) * 0.7, -0.4 - Math.sin(tick * 0.3) * 0.3, Math.sin(a + Math.PI) * 0.7), col, 0.9f, 1, 0);
+        }
+    }
+
+    // ------------------------------------------------------------------ hologram plugins
+    private String externalName(PlacedCrate c) {
+        return "gachacrate_" + c.id().replaceAll("[^A-Za-z0-9_-]", "_");
+    }
+
+    private void updateExternal() {
+        double h = plugin.getConfig().getDouble("crates.hologram.height", 1.0);
+        for (PlacedCrate c : plugin.getCrates().all()) {
+            Banner banner = plugin.getBanners().get(c.banner());
+            Location top = c.top();
+            if (top == null || banner == null) {
+                remove(c);
+                continue;
+            }
+            List<String> lines = externalLines(banner);
+            String joined = String.join("\n", lines);
+            if (joined.equals(externalLines.get(c.key()))) continue;
+            try {
+                external.create(externalName(c), top.clone().add(0, h + 1.6, 0), lines);
+                externalLines.put(c.key(), joined);
+            } catch (Throwable t) {
+                plugin.getLogger().warning("Hologram plugin couldn't show crate " + c.id() + ": " + t.getMessage());
+                externalLines.put(c.key(), joined);   // don't retry every few seconds
             }
         }
+    }
+
+    private List<String> externalLines(Banner b) {
+        List<String> lines = plugin.getConfig().getStringList("crates.hologram.external-lines");
+        if (lines.isEmpty()) lines = List.of("%banner%", "%type%", "%featured%",
+                "&6★5 &fin %gacha_left_{banner}% &8· &d★4 &fin %gacha_left4_{banner}%",
+                "&eRight-click &7to wish  &8·  &eLeft-click &7to preview");
+        boolean open = b.isActive(LocalDateTime.now());
+        GachaReward f = featured(b);
+        String type = !open ? "&cClosed" : b.getType() == Banner.Type.LIMITED
+                ? "&c&lLIMITED" + (b.getEnds() == null ? "" : " &7· ends in &f" + GachaCommand.left(b.getEnds())) : "&b&lSTANDARD";
+        List<String> out = new ArrayList<>();
+        if (f != null && external instanceof DecentHologramsHook && plugin.getConfig().getBoolean("crates.hologram.show-featured-item", true)) {
+            out.add("#ICON: " + f.displayItem().getType().name());   // DecentHolograms item line
+        }
+        for (String line : lines) {
+            if (line.contains("%featured%") && f == null) continue;
+            String l = line.replace("%banner%", b.getRawName() == null ? "&e" + b.getId() : b.getRawName())
+                    .replace("%type%", type)
+                    .replace("%featured%", f == null ? "" : "&7Rate up: " + (f.getRawName() == null ? Text.strip(f.getDisplayName()) : f.getRawName()))
+                    .replace("%cost%", String.valueOf(b.getCost()))
+                    .replace("%gems%", Text.strip(plugin.getPullService().gemName()))
+                    .replace("{banner}", b.getId());
+            out.add(external instanceof FancyHologramsHook ? MiniColors.fromLegacy(l) : l);
+        }
+        return out;
+    }
+
+    // ------------------------------------------------------------------ particles
+    private void particles() {
+        fxTick++;
+        double range = plugin.getConfig().getDouble("crates.particles.view-distance", 24);
+        ParticleStyle fallback = ParticleStyle.of(plugin.getConfig().getString("crates.particles.default", "halo"), ParticleStyle.HALO);
+        for (PlacedCrate c : plugin.getCrates().all()) {
+            if (!c.isLoaded() || com.kazumiii.gachacrate.anim.WorldAnimation.isBusy(c)) continue;
+            Banner banner = plugin.getBanners().get(c.banner());
+            if (banner == null || !banner.isActive(LocalDateTime.now())) continue;
+            ParticleStyle style = ParticleStyle.of(banner.getParticles(), fallback);
+            if (style == ParticleStyle.NONE) continue;
+            Location base = c.top().add(0, -1, 0);
+            boolean near = false;
+            for (Player p : base.getWorld().getPlayers()) {
+                if (p.getLocation().distanceSquared(base) <= range * range) {
+                    near = true;
+                    break;
+                }
+            }
+            if (!near) continue;
+            style.draw(new Fx.Audience(base.getWorld(), null), base, colorOf(banner), fxTick);
+        }
+    }
+
+    /** The banner's particle color, or gold for limited and blue for standard banners. */
+    public static Color colorOf(Banner b) {
+        String hex = b.getParticleColor();
+        if (hex != null) {
+            try {
+                return Color.fromRGB(Integer.parseInt(hex.replace("#", ""), 16));
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        return b.getType() == Banner.Type.LIMITED ? Ui.colorOf(5) : Ui.colorOf(3);
     }
 
     private TextDisplay text(Location at, float scale) {

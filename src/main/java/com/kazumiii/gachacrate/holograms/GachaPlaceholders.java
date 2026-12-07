@@ -12,6 +12,7 @@ import org.bukkit.OfflinePlayer;
  * PlaceholderAPI placeholders:
  * %gacha_gems%, %gacha_pulls%, %gacha_5stars%, %gacha_4stars%,
  * %gacha_pity_<banner>%, %gacha_pity4_<banner>%, %gacha_guaranteed_<banner>%,
+ * %gacha_left_<banner>% (pulls until the 5-star is guaranteed), %gacha_left4_<banner>%,
  * %gacha_banner_<banner>_name%, %gacha_banner_<banner>_ends%.
  */
 public class GachaPlaceholders extends PlaceholderExpansion {
@@ -47,6 +48,7 @@ public class GachaPlaceholders extends PlaceholderExpansion {
         Profile prof = plugin.getProfiles().get(player.getPlayer());
         switch (p) {
             case "gems": return String.valueOf(prof.getGems());
+            case "gems_formatted": return String.format(java.util.Locale.ROOT, "%,d", prof.getGems());
             case "pulls": return String.valueOf(prof.getTotalPulls());
             case "5stars": return String.valueOf(prof.getStarCount(5));
             case "4stars": return String.valueOf(prof.getStarCount(4));
@@ -60,6 +62,8 @@ public class GachaPlaceholders extends PlaceholderExpansion {
         return switch (parts[0]) {
             case "pity" -> String.valueOf(st.pity5);
             case "pity4" -> String.valueOf(st.pity4);
+            case "left" -> String.valueOf(b.getRules().hardPity5 - st.pity5);
+            case "left4" -> String.valueOf(b.getRules().hardPity4 - st.pity4);
             case "guaranteed" -> st.guaranteed5 ? "yes" : "no";
             default -> null;
         };

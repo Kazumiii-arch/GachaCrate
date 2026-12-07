@@ -29,6 +29,9 @@ public class Banner {
     private boolean enabled = true;
     private String art;                     // banner picture in the resource pack (banners/<art>.png)
     private int order = 0;                  // lower shows first
+    private String animation;               // null = animation.default in config.yml
+    private String particles;               // crate particle style, null = crates.particles.default
+    private String particleColor;           // "#RRGGBB", null = gold for limited, blue for standard
     private final List<String> featured5 = new ArrayList<>();
     private final List<String> featured4 = new ArrayList<>();
     private final List<String> pool = new ArrayList<>();      // everything else it can give
@@ -57,6 +60,12 @@ public class Banner {
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
     public String getArt() { return art; }
     public void setArt(String art) { this.art = art == null || art.isBlank() ? null : art.toLowerCase(Locale.ROOT); }
+    public String getAnimation() { return animation; }
+    public void setAnimation(String animation) { this.animation = animation == null || animation.isBlank() ? null : animation.toLowerCase(Locale.ROOT); }
+    public String getParticles() { return particles; }
+    public void setParticles(String p) { this.particles = p == null || p.isBlank() ? null : p.toLowerCase(Locale.ROOT); }
+    public String getParticleColor() { return particleColor; }
+    public void setParticleColor(String c) { this.particleColor = c == null || c.isBlank() ? null : c; }
     public int getOrder() { return order; }
     public void setOrder(int order) { this.order = order; }
     public List<String> getFeatured5() { return featured5; }
@@ -117,6 +126,9 @@ public class Banner {
         s.set("enabled", enabled);
         s.set("art", art);
         s.set("order", order);
+        s.set("animation", animation);
+        s.set("particles", particles);
+        s.set("particle-color", particleColor);
         s.set("description", description.isEmpty() ? null : new ArrayList<>(description));
         s.set("featured-5", new ArrayList<>(featured5));
         s.set("featured-4", new ArrayList<>(featured4));
@@ -146,6 +158,9 @@ public class Banner {
         b.enabled = s.getBoolean("enabled", true);
         b.setArt(s.getString("art"));
         b.order = s.getInt("order", 0);
+        b.setAnimation(s.getString("animation"));
+        b.setParticles(s.getString("particles"));
+        b.setParticleColor(s.getString("particle-color"));
         b.description.addAll(s.getStringList("description"));
         lower(s.getStringList("featured-5"), b.featured5);
         lower(s.getStringList("featured-4"), b.featured4);

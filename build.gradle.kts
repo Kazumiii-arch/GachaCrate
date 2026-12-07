@@ -20,6 +20,7 @@ dependencies {
 
     // Optional integrations (soft dependencies, only needed to compile).
     compileOnly("me.clip:placeholderapi:2.11.6")
+    compileOnly("com.github.decentsoftware-eu:decentholograms:2.8.6")
     compileOnly("com.github.MilkBowl:VaultAPI:1.7.1") {
         isTransitive = false // It would pull in an old Bukkit version.
     }

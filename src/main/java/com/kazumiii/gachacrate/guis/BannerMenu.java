@@ -1,6 +1,6 @@
 package com.kazumiii.gachacrate.guis;
 
-import com.kazumiii.gachacrate.anim.AltarAnimation;
+import com.kazumiii.gachacrate.anim.WorldAnimation;
 import com.kazumiii.gachacrate.commands.GachaCommand;
 import com.kazumiii.gachacrate.crate.PlacedCrate;
 import com.kazumiii.gachacrate.gacha.Banner;
@@ -148,7 +148,7 @@ public class BannerMenu extends Menu {
     }
 
     private void wish(int count) {
-        if (!AltarAnimation.reserve(crate)) {
+        if (!WorldAnimation.reserve(crate)) {
             errorSound();
             Text.send(player, "&7Someone is wishing on this crate. One moment!");
             return;
@@ -157,7 +157,7 @@ public class BannerMenu extends Menu {
             List<PullResult> results = plugin().getPullService().pull(player, banner, count);
             PullAnimation.play(player, banner, results, crate);
         } catch (GachaException e) {
-            AltarAnimation.release(crate);
+            WorldAnimation.release(crate);
             errorSound();
             Text.send(player, e.getMessage());
         }

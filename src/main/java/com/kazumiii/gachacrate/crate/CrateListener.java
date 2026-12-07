@@ -64,7 +64,7 @@ public class CrateListener implements Listener {
     }
 
     private void quickWish(Player p, Banner banner, PlacedCrate crate) {
-        if (!com.kazumiii.gachacrate.anim.AltarAnimation.reserve(crate)) {
+        if (!com.kazumiii.gachacrate.anim.WorldAnimation.reserve(crate)) {
             Text.send(p, "&7Someone is wishing here. One moment!");
             return;
         }
@@ -72,7 +72,7 @@ public class CrateListener implements Listener {
             List<PullResult> results = plugin.getPullService().pull(p, banner, 1);
             PullAnimation.play(p, banner, results, crate);
         } catch (GachaException e) {
-            com.kazumiii.gachacrate.anim.AltarAnimation.release(crate);
+            com.kazumiii.gachacrate.anim.WorldAnimation.release(crate);
             Text.send(p, e.getMessage());
         }
     }
