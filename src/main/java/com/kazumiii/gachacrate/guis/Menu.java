@@ -37,8 +37,6 @@ public abstract class Menu implements InventoryHolder {
     protected final Player player;
     protected Inventory inventory;
     private final Map<Integer, Consumer<InventoryClickEvent>> actions = new HashMap<>();
-    private boolean reopening;
-    private static final Map<Class<?>, java.lang.reflect.Method> SET_TITLE = new java.util.concurrent.ConcurrentHashMap<>();
 
     protected Menu(Player player) {
         this.player = player;
@@ -167,7 +165,6 @@ public abstract class Menu implements InventoryHolder {
     }
 
     public void handleClose(InventoryCloseEvent event) {
-        if (reopening) return;
         OPEN_MENUS.remove(player.getUniqueId(), this);
         onClose();
     }
@@ -175,39 +172,6 @@ public abstract class Menu implements InventoryHolder {
     /** True while this menu is the one the player has open. */
     public boolean isOpen() {
         return OPEN_MENUS.get(player.getUniqueId()) == this && player.isOnline();
-    }
-
-    /**
-     * Changes the title of the open menu without closing it (used to animate pictures).
-     * Uses InventoryView#setTitle when the server has it (looked up by reflection because InventoryView
-     * changed from a class to an interface in 1.21); otherwise reopens the menu with the new title.
-     */
-    protected void retitle(String title) {
-        if (!isOpen()) return;
-        Object view = player.getOpenInventory();
-        try {
-            java.lang.reflect.Method m = SET_TITLE.computeIfAbsent(view.getClass(), c -> {
-                try {
-                    return c.getMethod("setTitle", String.class);
-                } catch (NoSuchMethodException e) {
-                    return null;
-                }
-            });
-            if (m != null) {
-                m.invoke(view, title);
-                return;
-            }
-        } catch (ReflectiveOperationException | RuntimeException ignored) {
-        }
-        Inventory next = Bukkit.createInventory(this, getSize(), title);
-        next.setContents(inventory.getContents());
-        inventory = next;
-        reopening = true;
-        try {
-            player.openInventory(next);
-        } finally {
-            reopening = false;
-        }
     }
 
     /** Gives back anything left in the free slots (e.g. when a menu is closed without confirming). */

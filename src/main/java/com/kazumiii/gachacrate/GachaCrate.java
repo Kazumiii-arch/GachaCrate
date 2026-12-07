@@ -2,6 +2,9 @@ package com.kazumiii.gachacrate;
 
 import com.kazumiii.gachacrate.backup.BackupManager;
 import com.kazumiii.gachacrate.commands.GachaCommand;
+import com.kazumiii.gachacrate.crate.CrateListener;
+import com.kazumiii.gachacrate.crate.CrateManager;
+import com.kazumiii.gachacrate.crate.HologramManager;
 import com.kazumiii.gachacrate.gacha.BannerManager;
 import com.kazumiii.gachacrate.gacha.DefaultContent;
 import com.kazumiii.gachacrate.gacha.PullLog;
@@ -11,7 +14,6 @@ import com.kazumiii.gachacrate.guis.Menu;
 import com.kazumiii.gachacrate.guis.MenuListener;
 import com.kazumiii.gachacrate.holograms.GachaPlaceholders;
 import com.kazumiii.gachacrate.listeners.ProfileListener;
-import com.kazumiii.gachacrate.pack.PackManager;
 import com.kazumiii.gachacrate.profile.ProfileManager;
 import com.kazumiii.gachacrate.util.UpdateChecker;
 import org.bukkit.command.PluginCommand;
@@ -33,7 +35,8 @@ public final class GachaCrate extends JavaPlugin {
     private ProfileManager profiles;
     private PullService pullService;
     private PullLog pullLog;
-    private PackManager pack;
+    private CrateManager crates;
+    private HologramManager holograms;
     private boolean placeholderApiEnabled;
 
     @Override
@@ -69,9 +72,12 @@ public final class GachaCrate extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new MenuListener(), this);
         getServer().getPluginManager().registerEvents(new ProfileListener(this), this);
 
-        pack = new PackManager(this);
-        getServer().getPluginManager().registerEvents(pack, this);
-        pack.rebuild(null);
+        crates = new CrateManager(this);
+        crates.load();
+        holograms = new HologramManager(this);
+        getServer().getPluginManager().registerEvents(new CrateListener(this), this);
+        getServer().getPluginManager().registerEvents(holograms, this);
+        holograms.start();
 
         UpdateChecker updateChecker = new UpdateChecker(this);
         getServer().getPluginManager().registerEvents(updateChecker, this);
@@ -89,7 +95,7 @@ public final class GachaCrate extends JavaPlugin {
         profiles.startAutosave();
 
         getLogger().info("GachaCrate " + getDescription().getVersion() + " enabled: " + banners.active().size()
-                + " banners running, " + rewardCatalog.all().size() + " rewards.");
+                + " banners running, " + rewardCatalog.all().size() + " rewards, " + crates.all().size() + " crates placed.");
     }
 
     private void loadContent() {
@@ -107,18 +113,22 @@ public final class GachaCrate extends JavaPlugin {
             profiles.stopAutosave();
             profiles.saveAll();
         }
-        if (pack != null) pack.shutdown();
+        com.kazumiii.gachacrate.anim.AltarAnimation.stopAll();
+        if (holograms != null) holograms.stop();
         getLogger().info("GachaCrate disabled.");
     }
 
     /** /gacha reload: config.yml, rewards.yml and banners.yml. Player data stays as it is. */
     public void reloadAll() {
         Menu.closeAll();
+        com.kazumiii.gachacrate.anim.AltarAnimation.stopAll();
         profiles.saveAll();
         reloadConfig();
         loadContent();
+        holograms.stop();
+        crates.load();
+        holograms.start();
         profiles.startAutosave();
-        pack.rebuild(null);
     }
 
     public static GachaCrate getInstance() { return instance; }
@@ -128,6 +138,7 @@ public final class GachaCrate extends JavaPlugin {
     public ProfileManager getProfiles() { return profiles; }
     public PullService getPullService() { return pullService; }
     public PullLog getPullLog() { return pullLog; }
-    public PackManager getPack() { return pack; }
+    public CrateManager getCrates() { return crates; }
+    public HologramManager getHolograms() { return holograms; }
     public boolean isPlaceholderApiEnabled() { return placeholderApiEnabled; }
 }

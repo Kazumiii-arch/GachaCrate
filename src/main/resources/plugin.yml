@@ -3,10 +3,10 @@ version: '${version}'
 main: com.kazumiii.gachacrate.GachaCrate
 api-version: '1.20'
 author: Kazumiii
-description: Banner gacha with pity, rate-up rewards, 10-pulls, gems, pull history and picture cards.
+description: Gacha crates with pity, rate-up rewards, 10-pulls, gems, holograms and an altar summon animation.
 website: https://github.com/Kazumiii-arch/GachaCrate
 
-softdepend: [PlaceholderAPI, Vault, DecentHolograms, FancyHolograms]
+softdepend: [PlaceholderAPI, Vault]
 
 commands:
   gacha:

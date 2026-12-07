@@ -22,11 +22,13 @@ public class HistoryMenu extends Menu {
 
     private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("MMM d, HH:mm", Locale.ROOT);
     private final Banner back;
+    private final com.kazumiii.gachacrate.crate.PlacedCrate crate;
     private int page;
 
-    public HistoryMenu(Player player, Banner back, int page) {
+    public HistoryMenu(Player player, Banner back, com.kazumiii.gachacrate.crate.PlacedCrate crate, int page) {
         super(player);
         this.back = back;
+        this.crate = crate;
         this.page = page;
     }
 
@@ -71,7 +73,7 @@ public class HistoryMenu extends Menu {
             refresh();
         });
         button(49, Items.of(Material.OAK_DOOR).name("&eBack").build(), e -> {
-            if (back != null) openLater(new BannerMenu(player, back));
+            if (back != null) openLater(new BannerMenu(player, back, crate));
             else player.closeInventory();
         });
         if (all.isEmpty()) item(22, Items.of(Material.PAPER).name("&7No wishes yet").build());

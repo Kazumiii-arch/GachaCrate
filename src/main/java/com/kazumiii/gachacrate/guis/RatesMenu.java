@@ -18,11 +18,13 @@ import java.util.List;
 public class RatesMenu extends Menu {
 
     private final Banner banner;
+    private final com.kazumiii.gachacrate.crate.PlacedCrate crate;
     private int page;
 
-    public RatesMenu(Player player, Banner banner) {
+    public RatesMenu(Player player, Banner banner, com.kazumiii.gachacrate.crate.PlacedCrate crate) {
         super(player);
         this.banner = banner;
+        this.crate = crate;
     }
 
     @Override
@@ -75,7 +77,7 @@ public class RatesMenu extends Menu {
             page++;
             refresh();
         });
-        button(49, Items.of(Material.OAK_DOOR).name("&eBack").build(), e -> openLater(new BannerMenu(player, banner)));
+        button(49, Items.of(Material.OAK_DOOR).name("&eBack").build(), e -> openLater(new BannerMenu(player, banner, crate)));
     }
 
     private void add(List<ItemStack> to, List<GachaReward> rewards, String tag) {

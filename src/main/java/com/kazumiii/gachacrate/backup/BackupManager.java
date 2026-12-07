@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
 public class BackupManager {
 
     /** Files that are backed up, relative to the plugin folder. */
-    private static final String[] FILES = {"rewards.yml", "banners.yml"};
+    private static final String[] FILES = {"rewards.yml", "banners.yml", "placed-crates.yml"};
 
     private static final DateTimeFormatter NAME = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss", Locale.ROOT);
     private static final Pattern SAFE_NAME = Pattern.compile("^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,63}$");

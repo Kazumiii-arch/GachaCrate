@@ -53,7 +53,7 @@ public class GachaCommand implements TabExecutor {
             case "menu", "open" -> {
                 if (!(sender instanceof Player p)) return true;
                 Banner b = args.length >= 2 ? plugin.getBanners().get(args[1]) : null;
-                if (b != null && b.isActive(LocalDateTime.now())) new com.kazumiii.gachacrate.guis.BannerMenu(p, b).open();
+                if (b != null && b.isActive(LocalDateTime.now())) new com.kazumiii.gachacrate.guis.BannerMenu(p, b, null).open();
                 else com.kazumiii.gachacrate.guis.BannerMenu.openDefault(p);
             }
             case "banners", "list" -> banners(sender, label);
@@ -69,7 +69,7 @@ public class GachaCommand implements TabExecutor {
             default -> {
                 // "/gacha dawnfire" opens that banner.
                 Banner b = plugin.getBanners().get(sub);
-                if (b != null && sender instanceof Player p && b.isActive(LocalDateTime.now())) new com.kazumiii.gachacrate.guis.BannerMenu(p, b).open();
+                if (b != null && sender instanceof Player p && b.isActive(LocalDateTime.now())) new com.kazumiii.gachacrate.guis.BannerMenu(p, b, null).open();
                 else if (b != null) rates(sender, label, new String[]{"rates", sub});
                 else help(sender, label);
             }
@@ -143,7 +143,7 @@ public class GachaCommand implements TabExecutor {
         }
         try {
             List<PullResult> results = plugin.getPullService().pull(player, banner, count);
-            com.kazumiii.gachacrate.guis.PullAnimation.play(player, banner, results);
+            com.kazumiii.gachacrate.guis.PullAnimation.play(player, banner, results, null);
         } catch (GachaException e) {
             Text.send(player, e.getMessage());
         }
@@ -273,15 +273,19 @@ public class GachaCommand implements TabExecutor {
                 Text.send(s, name == null ? "&cNothing to back up." : "&aSaved backup &f" + name);
             }
             case "simulate" -> simulate(s, label, a);
-            case "pack" -> pack(s, a);
+            case "place", "setcrate" -> place(s, label, a);
+            case "remove", "removecrate" -> removeCrate(s);
+            case "crates" -> listCrates(s);
             default -> {
                 s.sendMessage(Text.color("&8&m                                    "));
                 s.sendMessage(Text.color("  &6&lGacha admin"));
+                line(s, label, "admin place <banner>", "turn the block you look at into a crate");
+                line(s, label, "admin remove", "remove the crate you look at (or sneak + break it)");
+                line(s, label, "admin crates", "list placed crates");
                 line(s, label, "admin gems <give|take|set> <player> <amount>", "change gems (works offline)");
                 line(s, label, "admin resetpity <player> [group]", "reset pity");
                 line(s, label, "admin simulate <banner> [pulls]", "test the odds without giving anything");
                 line(s, label, "admin backup", "back up rewards.yml and banners.yml");
-                line(s, label, "admin pack [rebuild|send]", "resource pack status, rebuild after changing art");
                 line(s, label, "admin reload", "reload config and files");
                 s.sendMessage(Text.color("&8&m                                    "));
             }
@@ -346,26 +350,59 @@ public class GachaCommand implements TabExecutor {
         Text.send(s, "&aReset " + (group == null ? "all pity" : "pity group &f" + group) + " &afor " + name(target) + ".");
     }
 
-    private void pack(CommandSender s, String[] a) {
-        var pack = plugin.getPack();
-        String what = a.length >= 2 ? a[1].toLowerCase(Locale.ROOT) : "status";
-        switch (what) {
-            case "rebuild" -> {
-                Text.send(s, "&7Building the pack...");
-                pack.rebuild(() -> Text.send(s, pack.getResult() == null ? "&cBuild failed, see the console."
-                        : "&aPack built (" + pack.getResult().zip().length / 1024 + " KB). Sent to everyone online."));
-            }
-            case "send" -> {
-                pack.recheck();
-                Text.send(s, "&aChecking the link and sending the pack to everyone online.");
-            }
-            default -> {
-                var r = pack.getResult();
-                Text.send(s, "&7Mode: &f" + pack.getMode() + " &8· &7built: " + (r == null ? "&cno" : "&a" + r.zip().length / 1024 + " KB")
-                        + " &8· &7link: &f" + (pack.getUrl() == null ? "none" : pack.getUrl()));
-                if (s instanceof Player p) Text.send(s, "&7You " + (pack.has(p) ? "&ahave it loaded" : "&cdon't have it loaded")
-                        + "&7 (plain menus are used without it).");
-            }
+    private org.bukkit.block.Block target(CommandSender s) {
+        if (!(s instanceof Player p)) {
+            Text.send(s, "&cOnly players can do this.");
+            return null;
+        }
+        org.bukkit.block.Block b = p.getTargetBlockExact(6);
+        if (b == null || b.getType().isAir()) {
+            Text.send(s, "&cLook at a block (within 6 blocks).");
+            return null;
+        }
+        return b;
+    }
+
+    private void place(CommandSender s, String label, String[] a) {
+        Banner banner = a.length >= 2 ? plugin.getBanners().get(a[1]) : null;
+        if (banner == null) {
+            Text.send(s, "&cUse &e/" + label + " admin place <banner>&c. Banners: &f"
+                    + plugin.getBanners().all().stream().map(Banner::getId).collect(Collectors.joining(", ")));
+            return;
+        }
+        org.bukkit.block.Block b = target(s);
+        if (b == null) return;
+        var existing = plugin.getCrates().at(b);
+        if (existing != null) {
+            plugin.getHolograms().remove(existing);
+            plugin.getCrates().update(existing.withBanner(banner.getId()));
+            Text.send(s, "&aThat crate now uses " + banner.getDisplayName() + "&a.");
+            return;
+        }
+        var c = plugin.getCrates().place(b, banner.getId());
+        Text.send(s, "&aPlaced crate &f" + c.id() + " &afor " + banner.getDisplayName()
+                + "&a. Right-click: wish · Left-click: preview · Sneak + right-click: quick wish.");
+    }
+
+    private void removeCrate(CommandSender s) {
+        org.bukkit.block.Block b = target(s);
+        if (b == null) return;
+        var c = plugin.getCrates().remove(b);
+        if (c == null) {
+            Text.send(s, "&cThat block isn't a crate.");
+            return;
+        }
+        plugin.getHolograms().remove(c);
+        Text.send(s, "&eRemoved crate &f" + c.id() + "&e.");
+    }
+
+    private void listCrates(CommandSender s) {
+        if (plugin.getCrates().all().isEmpty()) {
+            Text.send(s, "&7No crates placed yet. Look at a block and use &e/gacha admin place <banner>&7.");
+            return;
+        }
+        for (var c : plugin.getCrates().all()) {
+            s.sendMessage(Text.color("  &e" + c.id() + " &8· &7" + c.banner() + " &8· &7" + c.world() + " " + c.x() + ", " + c.y() + ", " + c.z()));
         }
     }
 
@@ -464,8 +501,8 @@ public class GachaCommand implements TabExecutor {
         } else if (args.length == 3 && args[0].equalsIgnoreCase("pull")) {
             out.addAll(List.of("1", "10"));
         } else if (args[0].equalsIgnoreCase("admin") && s.hasPermission("gacha.admin")) {
-            if (args.length == 2) out.addAll(List.of("gems", "resetpity", "simulate", "backup", "pack", "reload"));
-            else if (args.length == 3 && args[1].equalsIgnoreCase("pack")) out.addAll(List.of("status", "rebuild", "send"));
+            if (args.length == 2) out.addAll(List.of("place", "remove", "crates", "gems", "resetpity", "simulate", "backup", "reload"));
+            else if (args.length == 3 && args[1].equalsIgnoreCase("place")) for (Banner b : plugin.getBanners().all()) out.add(b.getId());
             else if (args.length == 3 && args[1].equalsIgnoreCase("gems")) out.addAll(List.of("give", "take", "set"));
             else if (args.length == 3 && args[1].equalsIgnoreCase("simulate")) for (Banner b : plugin.getBanners().all()) out.add(b.getId());
             else if ((args.length == 4 && args[1].equalsIgnoreCase("gems")) || (args.length == 3 && args[1].equalsIgnoreCase("resetpity"))) {
