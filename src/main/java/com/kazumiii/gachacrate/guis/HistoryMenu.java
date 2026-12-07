@@ -34,7 +34,7 @@ public class HistoryMenu extends Menu {
 
     @Override
     protected String getTitle() {
-        return Text.color("&8Wish history");
+        return com.kazumiii.gachacrate.util.Lang.get("menu.history-title");
     }
 
     @Override
@@ -72,7 +72,7 @@ public class HistoryMenu extends Menu {
             page++;
             refresh();
         });
-        button(49, Items.of(Material.OAK_DOOR).name("&eBack").build(), e -> {
+        button(49, Items.of(Material.OAK_DOOR).name(com.kazumiii.gachacrate.util.Lang.get("menu.back")).build(), e -> {
             if (back != null) openLater(new BannerMenu(player, back, crate));
             else player.closeInventory();
         });

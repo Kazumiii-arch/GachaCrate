@@ -1,0 +1,82 @@
+# GachaCrate messages. Translate anything players see here.
+# Colors: &a, &l ... and &#RRGGBB. Leave a chat message empty ("") to turn it off.
+# Words in %percent% are filled in by the plugin.
+
+general:
+  no-permission: "&cYou don't have permission."
+  player-only: "&cOnly players can do this."
+  not-online: "&cThat player isn't online."
+  no-banners: "&7No banners are running right now."
+
+pull:
+  no-banner: "&cThat banner doesn't exist."
+  closed: "&cThe %banner% &cbanner isn't running right now."
+  no-access: "&cYou can't wish on this banner."
+  busy: "&cWait for your current wish to finish."
+  empty: "&cThis banner has no rewards yet."
+  not-enough: "&cYou need &d%price% %gems%&c (you have &d%have%&c)."
+  one-or-ten: "&cYou can wish 1 or 10 times."
+  broadcast-5-star: "&6✦ &e%player% &7pulled &r%reward% &7on %banner% &8(pity %pity%)&7!"
+  skip-hint: "&7Sneak to skip"
+
+crate:
+  closed: "&7This crate is closed right now."
+  in-use: "&7Someone is wishing here. One moment!"
+
+gems:
+  balance: "&7You have &d%amount% %gems%&7."
+  balance-other: "&7%player% has &d%amount% %gems%&7."
+  received: "&aYou got &d%amount% %gems%&a!"
+
+daily:
+  off: "&cThere's no daily reward on this server."
+  wait: "&7Come back in &f%time% &7for more."
+  claimed: "&a+%amount% %gems%&a! &7You have &d%total%&7."
+
+shop:
+  unavailable: "&cThe gem shop isn't available on this server."
+  bought: "&aBought &d%amount% %gems%&a!"
+  need-money: "&cYou need %price%."
+
+menu:
+  wish-one: "&6&lWish ×1"
+  wish-ten: "&6&lWish ×10"
+  cost: "&7Cost: &d%price% %gems%"
+  you-have: "&7You have: %amount%"
+  at-least-4: "&7At least one &d4★ &7or better"
+  click-to-wish: "&eClick to wish"
+  not-enough: "&cNot enough %gems%"
+  rate-up: "&6✦ Rate up"
+  rate-up-4: "&d✦ Rate up"
+  your-pity: "&eYour pity"
+  pity-since: "&7Wishes since your last 5★: &f%pity%"
+  pity-5: "&65★ &7guaranteed within &f%left% &7wishes"
+  pity-4: "&d4★ &7guaranteed within &f%left% &7wishes"
+  pity-guaranteed: "&6✦ Your next 5★ is the rate-up reward!"
+  pity-5050: "&7Next 5★: 50/50 for the rate-up"
+  ends-in: "&7Ends in &f%time%"
+  balance: "&7Your balance"
+  buy-more: "&eClick to buy more"
+  rates-button: "&eRewards & odds"
+  rates-lore: "&7Every reward, the real odds and how pity works."
+  history-button: "&eWish history"
+  history-lore: "&7Your last wishes."
+  daily-claim: "&aClaim %amount% free %gems%"
+  daily-claimed: "&7Daily gems claimed"
+  daily-lore: "&7Once a day."
+  daily-tomorrow: "&7Come back tomorrow."
+  back: "&eBack"
+  close: "&cClose"
+  next-page: "&eNext page"
+  previous-page: "&ePrevious page"
+  limited: "&c&lLIMITED"
+  standard: "&b&lSTANDARD"
+  showing: "&aShowing now"
+  click-to-view: "&eClick to view"
+  results-title: "&8Results"
+  wish-again: "&6&lWish again ×%count%"
+  rates-title: "&8Details · %banner%"
+  history-title: "&8Wish history"
+  shop-title: "&8Gem shop"
+  shop-pack-lore: "&7Price: &a%price%"
+  shop-click: "&eClick to buy"

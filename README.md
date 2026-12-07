@@ -20,12 +20,13 @@ Spigot / Paper **1.20.4 – 1.21.x** · Java 17+ · Free
   - *Instant*: straight to the results.
 
   The rarest result is revealed last, other players can watch, and anyone can sneak to skip.
-- **Crate particles.** Halo, helix, orbit, beacon, sparkle, runes or flames, in any color.
+- **Crate particles.** Nine styles (halo, helix, orbit, beacon, sparkle, runes, flames, aurora and galaxy) in eight colors, chosen per banner.
 - **In-game editor** (`/gacha admin`). Create banners, add the item in your hand as a reward, set stars, names, commands, odds, dates, animations and particles.
 - **Gems.** Starting gems, daily free gems, and a gem shop with money from Vault.
 - **History and logs.** Each player's last 100 pulls in a menu, plus a monthly log file of every pull for support.
 - **Safe.** Rewards are given the moment you pull, so logging out or skipping never loses anything. Saves can't overwrite newer data, and data files are backed up automatically.
 - **PlaceholderAPI** placeholders for scoreboards and holograms.
+- **Translatable.** Everything players see is in `messages.yml`.
 
 ---
 
@@ -93,7 +94,8 @@ Aliases: `/wish`, `/gc`, `/crates`.
 
 Set `crates.hologram.provider` in `config.yml`:
 
-- **`builtin`** (default) needs no plugin, and each player sees their own pity line.
+- **`auto`** (default) uses FancyHolograms or DecentHolograms when one is installed, and otherwise the built-in hologram.
+- **`builtin`** needs no plugin, and each player sees their own pity line.
 - **`decentholograms`** or **`fancyholograms`** use that plugin. Per-player pity works through the PlaceholderAPI placeholders in `external-lines`.
 - **`commands`** works with any other hologram plugin. Fill in its create, add-line and delete commands.
 
@@ -101,7 +103,8 @@ Set `crates.hologram.provider` in `config.yml`:
 
 | File | |
 |---|---|
-| `config.yml` | Gems, shop, animations, crates, holograms, messages |
+| `config.yml` | Gems, shop, animations, crates, holograms |
+| `messages.yml` | Everything players see (translate it here) |
 | `banners.yml` | Banners: odds, rewards, dates, animation, particles |
 | `rewards.yml` | Every reward |
 | `placed-crates.yml` | Crate locations |

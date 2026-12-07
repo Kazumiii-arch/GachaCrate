@@ -7,6 +7,8 @@ import com.kazumiii.gachacrate.gacha.engine.PullEngine;
 import com.kazumiii.gachacrate.profile.Profile;
 import com.kazumiii.gachacrate.profile.PullRecord;
 import com.kazumiii.gachacrate.util.Text;
+import com.kazumiii.gachacrate.util.Lang;
+import com.kazumiii.gachacrate.guis.Ui;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -45,21 +47,21 @@ public class PullService {
 
     /** Checks if a pull is allowed, without changing anything. */
     public void check(Player player, Banner banner, int count) throws GachaException {
-        if (banner == null) throw new GachaException("&cThat banner doesn't exist.");
-        if (!banner.isActive(LocalDateTime.now())) throw new GachaException("&cThe " + banner.getDisplayName() + " &cbanner isn't running right now.");
+        if (banner == null) throw new GachaException(Lang.get("pull.no-banner"));
+        if (!banner.isActive(LocalDateTime.now())) throw new GachaException(Lang.get("pull.closed", "%banner%", banner.getDisplayName()));
         String own = "gacha.pull." + banner.getId();
         // Every banner is open unless its own permission is taken away (set to false).
         if (!player.hasPermission("gacha.pull") || (player.isPermissionSet(own) && !player.hasPermission(own))) {
-            throw new GachaException("&cYou can't pull on this banner.");
+            throw new GachaException(Lang.get("pull.no-access"));
         }
-        if (isBusy(player)) throw new GachaException("&cWait for your current pull to finish.");
+        if (isBusy(player)) throw new GachaException(Lang.get("pull.busy"));
         Banner.Contents contents = banner.contents(plugin.getRewardCatalog());
-        if (contents.size() == 0) throw new GachaException("&cThis banner has no rewards yet.");
+        if (contents.size() == 0) throw new GachaException(Lang.get("pull.empty"));
         long price = (long) banner.getCost() * count;
         Profile profile = plugin.getProfiles().get(player);
         if (profile.getGems() < price) {
-            throw new GachaException("&cYou need &d" + Text.number(price) + " " + gemName() + "&c (you have &d"
-                    + Text.number(profile.getGems()) + "&c).");
+            throw new GachaException(Lang.get("pull.not-enough", "%price%", Ui.number(price), "%gems%", Text.strip(gemName()),
+                    "%have%", Ui.number(profile.getGems())));
         }
     }
 
@@ -112,8 +114,8 @@ public class PullService {
     }
 
     private void announce(Player player, Banner banner, List<PullResult> results) {
-        String template = plugin.getConfig().getString("messages.broadcast-5-star",
-                "&6✦ &e%player% &7pulled &r%reward% &7on %banner%&7!");
+        String template = plugin.getConfig().getString("messages.broadcast-5-star", null);
+        if (template == null) template = com.kazumiii.gachacrate.util.Lang.get("pull.broadcast-5-star");
         if (template == null || template.isBlank()) return;
         for (PullResult r : results) {
             if (r.stars() != 5) continue;

@@ -20,7 +20,7 @@ public class GemShopMenu extends Menu {
 
     @Override
     protected String getTitle() {
-        return Text.color("&8Gem shop");
+        return com.kazumiii.gachacrate.util.Lang.get("menu.shop-title");
     }
 
     @Override
@@ -38,7 +38,8 @@ public class GemShopMenu extends Menu {
             GemShop.Pack p = packs.get(i);
             button(slots[i], Items.of(p.icon()).name(p.name())
                     .lore("&d+" + Ui.number(p.gems()) + " " + Text.strip(plugin().getPullService().gemName()),
-                            "&7Price: &a" + shop.format(p.price()), "", "&eClick to buy").glow(i == packs.size() - 1).build(), e -> {
+                            com.kazumiii.gachacrate.util.Lang.get("menu.shop-pack-lore", "%price%", shop.format(p.price())), "",
+                            com.kazumiii.gachacrate.util.Lang.get("menu.shop-click")).glow(i == packs.size() - 1).build(), e -> {
                 String error = shop.buy(player, p);
                 if (error != null) {
                     errorSound();
@@ -46,13 +47,13 @@ public class GemShopMenu extends Menu {
                     return;
                 }
                 successSound();
-                Text.send(player, "&aBought &d" + Ui.number(p.gems()) + " " + plugin().getPullService().gemName() + "&a!");
+                com.kazumiii.gachacrate.util.Lang.send(player, "shop.bought", "%amount%", Ui.number(p.gems()), "%gems%", plugin().getPullService().gemName());
                 refresh();
             });
         }
         item(4, Items.of(Material.AMETHYST_BLOCK).name("&d" + Ui.number(plugin().getProfiles().get(player).getGems()) + " "
                 + Text.strip(plugin().getPullService().gemName())).lore("&7Money: &a" + shop.format(shop.balance(player))).build());
-        if (back != null) button(31, Items.of(Material.ARROW).name("&eBack").build(), e -> openLater(back));
-        else button(31, Items.of(Material.BARRIER).name("&cClose").build(), e -> player.closeInventory());
+        if (back != null) button(31, Items.of(Material.ARROW).name(com.kazumiii.gachacrate.util.Lang.get("menu.back")).build(), e -> openLater(back));
+        else button(31, Items.of(Material.BARRIER).name(com.kazumiii.gachacrate.util.Lang.get("menu.close")).build(), e -> player.closeInventory());
     }
 }

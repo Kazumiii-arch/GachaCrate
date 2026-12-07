@@ -85,7 +85,13 @@ public class HologramManager implements Listener {
 
     /** crates.hologram.provider: builtin, decentholograms, fancyholograms or commands. */
     private HologramProvider pickProvider() {
-        String want = plugin.getConfig().getString("crates.hologram.provider", "builtin").toLowerCase(java.util.Locale.ROOT);
+        String want = plugin.getConfig().getString("crates.hologram.provider", "auto").toLowerCase(java.util.Locale.ROOT);
+        if (want.equals("auto")) {
+            if (Bukkit.getPluginManager().isPluginEnabled("FancyHolograms")) want = "fancyholograms";
+            else if (Bukkit.getPluginManager().isPluginEnabled("DecentHolograms")) want = "decentholograms";
+            else want = "builtin";
+        }
+        plugin.getLogger().info("Crate holograms: " + want + ".");
         try {
             switch (want) {
                 case "decentholograms", "decent", "dh" -> {
@@ -132,6 +138,11 @@ public class HologramManager implements Listener {
                 plugin.getLogger().warning("Hologram plugin couldn't remove " + externalName(c) + ": " + t.getMessage());
             }
         }
+        removeLocal(c);
+    }
+
+    /** Removes only GachaCrate's own entities for a crate (text, spinning item, personal lines). */
+    private void removeLocal(PlacedCrate c) {
         Shared s = shared.remove(c.key());
         if (s != null) {
             if (s.text != null) s.text.remove();
@@ -148,10 +159,8 @@ public class HologramManager implements Listener {
     private void update() {
         tick++;
         if (!enabled()) return;
-        if (external != null) {
-            if (tick % 6 == 1) updateExternal();
-            return;
-        }
+        boolean ext = external != null;
+        if (ext && tick % 6 == 1) updateExternal();
         double view = plugin.getConfig().getDouble("crates.hologram.view-distance", 32);
         double near = plugin.getConfig().getDouble("crates.hologram.personal-distance", 10);
         for (PlacedCrate c : plugin.getCrates().all()) {
@@ -159,7 +168,7 @@ public class HologramManager implements Listener {
             Location top = c.top();
             // Hidden while someone is wishing, so the hologram doesn't cover the altar animation.
             if (top == null || !c.isLoaded() || banner == null || com.kazumiii.gachacrate.anim.WorldAnimation.isBusy(c)) {
-                remove(c);
+                removeLocal(c);
                 continue;
             }
             List<Player> watching = new ArrayList<>();
@@ -167,15 +176,17 @@ public class HologramManager implements Listener {
                 if (p.getLocation().distanceSquared(top) <= view * view) watching.add(p);
             }
             if (watching.isEmpty()) {
-                remove(c);
+                removeLocal(c);
                 continue;
             }
             boolean open = banner.isActive(LocalDateTime.now());
             Shared s = shared.computeIfAbsent(c.key(), k -> new Shared());
             double h = plugin.getConfig().getDouble("crates.hologram.height", 1.0);
 
-            // shared text
-            if (s.text == null || !s.text.isValid()) {
+            // shared text (built-in holograms only)
+            if (ext) {
+                // a hologram plugin shows the text; only the spinning item is ours
+            } else if (s.text == null || !s.text.isValid()) {
                 s.text = text(top.clone().add(0, h + 1.15, 0), 0.9f);
                 s.text.setText(sharedText(banner, open));
             } else if (tick % 4 == 0) {
@@ -210,6 +221,8 @@ public class HologramManager implements Listener {
                 s.item.remove();
                 s.item = null;
             }
+
+            if (ext) continue;
 
             // personal pity line
             Map<UUID, TextDisplay> mine = personal.computeIfAbsent(c.key(), k -> new HashMap<>());
@@ -259,7 +272,7 @@ public class HologramManager implements Listener {
             String joined = String.join("\n", lines);
             if (joined.equals(externalLines.get(c.key()))) continue;
             try {
-                external.create(externalName(c), top.clone().add(0, h + 1.6, 0), lines);
+                external.create(externalName(c), top.clone().add(0, h + 0.9 + 0.28 * lines.size(), 0), lines);
                 externalLines.put(c.key(), joined);
             } catch (Throwable t) {
                 plugin.getLogger().warning("Hologram plugin couldn't show crate " + c.id() + ": " + t.getMessage());
@@ -278,9 +291,6 @@ public class HologramManager implements Listener {
         String type = !open ? "&cClosed" : b.getType() == Banner.Type.LIMITED
                 ? "&c&lLIMITED" + (b.getEnds() == null ? "" : " &7· ends in &f" + GachaCommand.left(b.getEnds())) : "&b&lSTANDARD";
         List<String> out = new ArrayList<>();
-        if (f != null && external instanceof DecentHologramsHook && plugin.getConfig().getBoolean("crates.hologram.show-featured-item", true)) {
-            out.add("#ICON: " + f.displayItem().getType().name());   // DecentHolograms item line
-        }
         for (String line : lines) {
             if (line.contains("%featured%") && f == null) continue;
             String l = line.replace("%banner%", b.getRawName() == null ? "&e" + b.getId() : b.getRawName())

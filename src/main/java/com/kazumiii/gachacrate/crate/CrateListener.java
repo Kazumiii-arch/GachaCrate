@@ -51,7 +51,7 @@ public class CrateListener implements Listener {
 
         Banner banner = plugin.getBanners().get(crate.banner());
         if (banner == null || !banner.isActive(LocalDateTime.now())) {
-            Text.send(p, "&7This crate is closed right now.");
+            com.kazumiii.gachacrate.util.Lang.send(p, "crate.closed");
             return;
         }
         if (a == Action.LEFT_CLICK_BLOCK) {
@@ -65,7 +65,7 @@ public class CrateListener implements Listener {
 
     private void quickWish(Player p, Banner banner, PlacedCrate crate) {
         if (!com.kazumiii.gachacrate.anim.WorldAnimation.reserve(crate)) {
-            Text.send(p, "&7Someone is wishing here. One moment!");
+            com.kazumiii.gachacrate.util.Lang.send(p, "crate.in-use");
             return;
         }
         try {

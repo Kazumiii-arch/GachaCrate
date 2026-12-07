@@ -2,7 +2,7 @@
 #  GachaCrate by Kazumiii
 #  Docs: https://github.com/Kazumiii-arch/GachaCrate
 # ========================================================================
-# Most things are edited in-game: /gacha admin opens the editor.
+# Most things are edited in-game: /gacha admin opens the editor. Player text is in messages.yml.
 # Banners and rewards are saved in banners.yml and rewards.yml, placed crates in placed-crates.yml.
 # After editing files by hand: /gacha admin reload
 
@@ -74,10 +74,12 @@ crates:
 
   hologram:
     enabled: true
+    # auto           - FancyHolograms or DecentHolograms if installed, otherwise builtin
     # builtin        - made by GachaCrate itself (no plugin needed). Shows each player THEIR OWN pity.
-    # decentholograms, fancyholograms - use that plugin instead
+    # decentholograms, fancyholograms - use that plugin (needs PlaceholderAPI for the personal pity line)
     # commands       - any other hologram plugin, using the commands below
-    provider: builtin
+    # The spinning rate-up item and the crate particles show with every provider.
+    provider: auto
     # Blocks above the crate.
     height: 1.0
 
@@ -114,14 +116,6 @@ crates:
       add-line: []
       delete:
         - "holo delete {name}"
-
-# ------------------------------------------------------------------------
-# MESSAGES
-# ------------------------------------------------------------------------
-messages:
-  # Sent to everyone when someone pulls a 5-star. Leave empty to turn off.
-  # %player% %reward% %banner% %pity%
-  broadcast-5-star: "&6✦ &e%player% &7pulled &r%reward% &7on %banner% &8(pity %pity%)&7!"
 
 # ------------------------------------------------------------------------
 # DATA

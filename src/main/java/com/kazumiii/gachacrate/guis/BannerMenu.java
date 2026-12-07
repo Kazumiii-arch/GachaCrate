@@ -11,6 +11,7 @@ import com.kazumiii.gachacrate.gacha.engine.PityState;
 import com.kazumiii.gachacrate.profile.Profile;
 import com.kazumiii.gachacrate.util.Items;
 import com.kazumiii.gachacrate.util.Text;
+import com.kazumiii.gachacrate.util.Lang;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -44,7 +45,7 @@ public class BannerMenu extends Menu {
     public static void openDefault(Player player) {
         List<Banner> active = com.kazumiii.gachacrate.GachaCrate.getInstance().getBanners().active();
         if (active.isEmpty()) {
-            Text.send(player, "&7No banners are running right now.");
+            com.kazumiii.gachacrate.util.Lang.send(player, "general.no-banners");
             return;
         }
         new BannerMenu(player, active.get(0), null).open();
@@ -74,7 +75,7 @@ public class BannerMenu extends Menu {
         Banner.Contents c = banner.contents(plugin().getRewardCatalog());
         if (!c.featured5().isEmpty()) {
             GachaReward f = c.featured5().get(0);
-            item(13, Items.copy(f.displayItem()).addLore(List.of("", "&6✦ Rate up &7(" + Text.number(banner.getRules().featured5) + "%)"))
+            item(13, Items.copy(f.displayItem()).addLore(List.of("", Lang.get("menu.rate-up") + " &7(" + Text.number(banner.getRules().featured5) + "%)"))
                     .glow(true).build());
             item(12, Items.filler(Material.YELLOW_STAINED_GLASS_PANE));
             item(14, Items.filler(Material.YELLOW_STAINED_GLASS_PANE));
@@ -84,36 +85,36 @@ public class BannerMenu extends Menu {
         }
         int[] fourSlots = {21, 22, 23};
         for (int i = 0; i < Math.min(3, c.featured4().size()); i++) {
-            item(fourSlots[i], Items.copy(c.featured4().get(i).displayItem()).addLore(List.of("", "&d✦ Rate up")).build());
+            item(fourSlots[i], Items.copy(c.featured4().get(i).displayItem()).addLore(List.of("", Lang.get("menu.rate-up-4"))).build());
         }
 
         PityState st = profile().pity(banner.getPityGroup());
         List<String> pity = new ArrayList<>();
-        pity.add("&7Pulls since your last 5★: &f" + st.pity5);
-        pity.add("&65★ &7guaranteed within &f" + (banner.getRules().hardPity5 - st.pity5) + " &7pulls");
-        pity.add("&d4★ &7guaranteed within &f" + (banner.getRules().hardPity4 - st.pity4) + " &7pulls");
-        pity.add(st.guaranteed5 ? "&6✦ Your next 5★ is the rate-up reward!" : "&7Next 5★: 50/50 for the rate-up");
-        if (banner.getEnds() != null) pity.add("&7Ends in &f" + GachaCommand.left(banner.getEnds()));
-        item(31, Items.of(Material.CLOCK).name("&eYour pity").lore(pity).build());
+        pity.add(Lang.get("menu.pity-since", "%pity%", st.pity5));
+        pity.add(Lang.get("menu.pity-5", "%left%", banner.getRules().hardPity5 - st.pity5));
+        pity.add(Lang.get("menu.pity-4", "%left%", banner.getRules().hardPity4 - st.pity4));
+        pity.add(Lang.get(st.guaranteed5 ? "menu.pity-guaranteed" : "menu.pity-5050"));
+        if (banner.getEnds() != null) pity.add(Lang.get("menu.ends-in", "%time%", GachaCommand.left(banner.getEnds())));
+        item(31, Items.of(Material.CLOCK).name(Lang.get("menu.your-pity")).lore(pity).build());
 
         button(38, wishItem(1, Material.AMETHYST_SHARD), e -> wish(1));
         button(42, wishItem(10, Material.AMETHYST_CLUSTER), e -> wish(10));
         boolean shop = plugin().getGemShop().available();
         button(40, Items.of(Material.AMETHYST_BLOCK).name("&d" + Ui.number(profile().getGems()) + " "
-                + Text.strip(plugin().getPullService().gemName())).lore(shop ? List.of("&7Your balance", "", "&eClick to buy more")
-                : List.of("&7Your balance")).build(), shop ? e -> openLater(new GemShopMenu(player, new BannerMenu(player, banner, crate))) : null);
+                + Text.strip(plugin().getPullService().gemName())).lore(shop ? List.of(Lang.get("menu.balance"), "", Lang.get("menu.buy-more"))
+                : List.of(Lang.get("menu.balance"))).build(), shop ? e -> openLater(new GemShopMenu(player, new BannerMenu(player, banner, crate))) : null);
 
-        button(47, Items.of(Material.BOOK).name("&eRewards & odds")
-                .lore("&7Every reward, the real odds", "&7and how pity works.").build(),
+        button(47, Items.of(Material.BOOK).name(Lang.get("menu.rates-button"))
+                .lore(Lang.get("menu.rates-lore")).build(),
                 e -> openLater(new RatesMenu(player, banner, crate)));
-        button(51, Items.of(Material.WRITABLE_BOOK).name("&eWish history").lore("&7Your last pulls.").build(),
+        button(51, Items.of(Material.WRITABLE_BOOK).name(Lang.get("menu.history-button")).lore(Lang.get("menu.history-lore")).build(),
                 e -> openLater(new HistoryMenu(player, banner, crate, 0)));
         int daily = plugin().getConfig().getInt("gems.daily", 0);
         if (daily > 0) {
             boolean claimed = java.time.LocalDate.now().toString().equals(profile().getLastDailyClaim());
             button(45, Items.of(claimed ? Material.MINECART : Material.CHEST_MINECART)
-                    .name(claimed ? "&7Daily gems claimed" : "&aClaim " + daily + " free " + Text.strip(plugin().getPullService().gemName()))
-                    .lore(claimed ? "&7Come back tomorrow." : "&7Once a day.").glow(!claimed).build(), e -> {
+                    .name(claimed ? Lang.get("menu.daily-claimed") : Lang.get("menu.daily-claim", "%amount%", daily, "%gems%", Text.strip(plugin().getPullService().gemName())))
+                    .lore(claimed ? Lang.get("menu.daily-tomorrow") : Lang.get("menu.daily-lore")).glow(!claimed).build(), e -> {
                 player.performCommand("gacha daily");
                 refresh();
             });
@@ -128,9 +129,9 @@ public class BannerMenu extends Menu {
             List<GachaReward> f = b.contents(plugin().getRewardCatalog()).featured5();
             ItemStack base = f.isEmpty() ? new ItemStack(Material.NETHER_STAR) : f.get(0).displayItem();
             List<String> lore = new ArrayList<>();
-            lore.add(b.getType() == Banner.Type.LIMITED ? "&c&lLIMITED" : "&b&lSTANDARD");
-            if (b.getEnds() != null) lore.add("&7Ends in &f" + GachaCommand.left(b.getEnds()));
-            lore.add(b == banner ? "&aShowing now" : "&eClick to view");
+            lore.add(Lang.get(b.getType() == Banner.Type.LIMITED ? "menu.limited" : "menu.standard"));
+            if (b.getEnds() != null) lore.add(Lang.get("menu.ends-in", "%time%", GachaCommand.left(b.getEnds())));
+            lore.add(Lang.get(b == banner ? "menu.showing" : "menu.click-to-view"));
             ItemStack tab = Items.copy(base).amount(1).name(b.getDisplayName()).lore(lore).glow(b == banner).hideAll().build();
             button(i, tab, b == banner ? null : e -> openLater(new BannerMenu(player, b, null)));
         }
@@ -141,18 +142,19 @@ public class BannerMenu extends Menu {
         long price = (long) banner.getCost() * count;
         boolean enough = p.getGems() >= price;
         List<String> lore = new ArrayList<>();
-        lore.add("&7Cost: &d" + Ui.number(price) + " " + Text.strip(plugin().getPullService().gemName()));
-        lore.add("&7You have: " + (enough ? "&d" : "&c") + Ui.number(p.getGems()));
-        if (count == 10) lore.add("&7At least one &d4★ &7or better");
+        String gems = Text.strip(plugin().getPullService().gemName());
+        lore.add(Lang.get("menu.cost", "%price%", Ui.number(price), "%gems%", gems));
+        lore.add(Lang.get("menu.you-have", "%amount%", (enough ? "&d" : "&c") + Ui.number(p.getGems())));
+        if (count == 10) lore.add(Lang.get("menu.at-least-4"));
         lore.add("");
-        lore.add(enough ? "&eClick to wish" : "&cNot enough " + Text.strip(plugin().getPullService().gemName()));
-        return Items.of(material).name("&6&lWish ×" + count).lore(lore).amount(count).glow(enough).build();
+        lore.add(enough ? Lang.get("menu.click-to-wish") : Lang.get("menu.not-enough", "%gems%", gems));
+        return Items.of(material).name(Lang.get(count == 1 ? "menu.wish-one" : "menu.wish-ten")).lore(lore).amount(count).glow(enough).build();
     }
 
     private void wish(int count) {
         if (!WorldAnimation.reserve(crate)) {
             errorSound();
-            Text.send(player, "&7Someone is wishing on this crate. One moment!");
+            com.kazumiii.gachacrate.util.Lang.send(player, "crate.in-use");
             return;
         }
         try {

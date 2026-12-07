@@ -58,9 +58,9 @@ public class GemShop {
 
     /** Buys a pack. Returns null on success, or a message for the player. */
     public String buy(Player p, Pack pack) {
-        if (!available()) return "&cThe gem shop isn't available.";
+        if (!available()) return com.kazumiii.gachacrate.util.Lang.get("shop.unavailable");
         EconomyHook eco = (EconomyHook) hook;
-        if (!eco.has(p, pack.price())) return "&cYou need " + eco.format(pack.price()) + ".";
+        if (!eco.has(p, pack.price())) return com.kazumiii.gachacrate.util.Lang.get("shop.need-money", "%price%", eco.format(pack.price()));
         String error = eco.withdraw(p, pack.price());
         if (error != null) return "&c" + error;
         plugin.getProfiles().get(p).addGems(pack.gems());

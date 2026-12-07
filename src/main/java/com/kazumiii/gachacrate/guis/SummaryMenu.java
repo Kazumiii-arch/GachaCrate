@@ -39,7 +39,7 @@ public class SummaryMenu extends Menu {
             if (r.stars() == 5) fives++;
             else if (r.stars() == 4) fours++;
         }
-        return Text.color("&8Results " + (fives > 0 ? "&6" + fives + "★ " : "") + (fours > 0 ? "&5" + fours + "★" : ""));
+        return Text.color(com.kazumiii.gachacrate.util.Lang.get("menu.results-title") + " " + (fives > 0 ? "&6" + fives + "★ " : "") + (fours > 0 ? "&5" + fours + "★" : ""));
     }
 
     @Override
@@ -53,23 +53,24 @@ public class SummaryMenu extends Menu {
         for (int i = 0; i < sorted.size() && i < SLOTS.length; i++) {
             PullResult r = sorted.get(i);
             ItemStack shown = r.reward().displayItem();
-            if (r.stars() == 5 && r.featured()) shown = Items.copy(shown).addLore(List.of("&6✦ Rate up")).build();
+            if (r.stars() == 5 && r.featured()) shown = Items.copy(shown).addLore(List.of(com.kazumiii.gachacrate.util.Lang.get("menu.rate-up"))).build();
             int slot = count == 1 ? 22 : SLOTS[i];
             item(slot, shown);
             item(slot + 9, Items.filler(Ui.paneOf(r.stars())));
             if (count == 1) item(slot - 9, Items.filler(Ui.paneOf(r.stars())));
         }
-        button(48, Items.of(Material.ARROW).name("&eBack").build(), e -> openLater(new BannerMenu(player, banner, crate)));
-        button(50, Items.of(count == 10 ? Material.AMETHYST_CLUSTER : Material.AMETHYST_SHARD).name("&6&lWish again ×" + count)
-                .lore("&7Cost: &d" + Ui.number((long) banner.getCost() * count) + " " + Text.strip(plugin().getPullService().gemName()),
-                        "&7You have: &d" + Ui.number(plugin().getProfiles().get(player).getGems()))
+        button(48, Items.of(Material.ARROW).name(com.kazumiii.gachacrate.util.Lang.get("menu.back")).build(), e -> openLater(new BannerMenu(player, banner, crate)));
+        button(50, Items.of(count == 10 ? Material.AMETHYST_CLUSTER : Material.AMETHYST_SHARD).name(com.kazumiii.gachacrate.util.Lang.get("menu.wish-again", "%count%", count))
+                .lore(com.kazumiii.gachacrate.util.Lang.get("menu.cost", "%price%", Ui.number((long) banner.getCost() * count),
+                                "%gems%", Text.strip(plugin().getPullService().gemName())),
+                        com.kazumiii.gachacrate.util.Lang.get("menu.you-have", "%amount%", "&d" + Ui.number(plugin().getProfiles().get(player).getGems())))
                 .amount(count).build(), e -> again());
     }
 
     private void again() {
         if (!WorldAnimation.reserve(crate)) {
             errorSound();
-            Text.send(player, "&7Someone is wishing on this crate. One moment!");
+            com.kazumiii.gachacrate.util.Lang.send(player, "crate.in-use");
             return;
         }
         try {

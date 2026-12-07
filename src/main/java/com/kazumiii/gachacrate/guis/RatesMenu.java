@@ -29,7 +29,7 @@ public class RatesMenu extends Menu {
 
     @Override
     protected String getTitle() {
-        return Text.color("&8Details · " + Text.strip(banner.getDisplayName()));
+        return com.kazumiii.gachacrate.util.Lang.get("menu.rates-title", "%banner%", Text.strip(banner.getDisplayName()));
     }
 
     @Override
@@ -77,7 +77,7 @@ public class RatesMenu extends Menu {
             page++;
             refresh();
         });
-        button(49, Items.of(Material.OAK_DOOR).name("&eBack").build(), e -> openLater(new BannerMenu(player, banner, crate)));
+        button(49, Items.of(Material.OAK_DOOR).name(com.kazumiii.gachacrate.util.Lang.get("menu.back")).build(), e -> openLater(new BannerMenu(player, banner, crate)));
     }
 
     private void add(List<ItemStack> to, List<GachaReward> rewards, String tag) {

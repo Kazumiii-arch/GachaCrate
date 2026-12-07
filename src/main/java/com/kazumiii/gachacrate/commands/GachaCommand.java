@@ -11,6 +11,7 @@ import com.kazumiii.gachacrate.gacha.engine.Rules;
 import com.kazumiii.gachacrate.profile.Profile;
 import com.kazumiii.gachacrate.profile.PullRecord;
 import com.kazumiii.gachacrate.util.Text;
+import com.kazumiii.gachacrate.util.Lang;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
@@ -65,7 +66,7 @@ public class GachaCommand implements TabExecutor {
             case "daily" -> daily(sender);
             case "shop", "buy" -> {
                 if (!(sender instanceof Player p)) return true;
-                if (!plugin.getGemShop().available()) Text.send(p, "&cThe gem shop isn't available on this server.");
+                if (!plugin.getGemShop().available()) Lang.send(p, "shop.unavailable");
                 else new com.kazumiii.gachacrate.guis.GemShopMenu(p, null).open();
             }
             case "admin" -> admin(sender, label, Arrays.copyOfRange(args, 1, args.length));
@@ -106,7 +107,7 @@ public class GachaCommand implements TabExecutor {
     private void banners(CommandSender s, String label) {
         List<Banner> active = plugin.getBanners().active();
         if (active.isEmpty()) {
-            Text.send(s, "&7No banners are running right now.");
+            Lang.send(s, "general.no-banners");
             return;
         }
         s.sendMessage(Text.color("&8&m                                    "));
@@ -127,7 +128,7 @@ public class GachaCommand implements TabExecutor {
 
     private void pull(CommandSender sender, String label, String[] args) {
         if (!(sender instanceof Player player)) {
-            Text.send(sender, "&cOnly players can pull.");
+            Lang.send(sender, "general.player-only");
             return;
         }
         Banner banner = args.length >= 2 ? plugin.getBanners().get(args[1]) : firstActive();
@@ -144,7 +145,7 @@ public class GachaCommand implements TabExecutor {
             }
         }
         if (count != 1 && count != 10) {
-            Text.send(player, "&cYou can pull 1 or 10 times.");
+            Lang.send(player, "pull.one-or-ten");
             return;
         }
         try {
@@ -212,7 +213,7 @@ public class GachaCommand implements TabExecutor {
             }
         }
         if (target == null) {
-            Text.send(sender, "&cThat player isn't online.");
+            Lang.send(sender, "general.not-online");
             return;
         }
         List<PullRecord> all = plugin.getProfiles().get(target).getHistory();
@@ -235,34 +236,34 @@ public class GachaCommand implements TabExecutor {
         Player target = playerArg(sender, args, 1, "gacha.admin.view");
         if (target == null) return;
         Profile p = plugin.getProfiles().get(target);
-        Text.send(sender, "&7" + (target == sender ? "You have" : target.getName() + " has") + " &d"
-                + Text.number(p.getGems()) + " " + plugin.getPullService().gemName() + "&7.");
+        if (target == sender) Lang.send(sender, "gems.balance", "%amount%", com.kazumiii.gachacrate.guis.Ui.number(p.getGems()), "%gems%", plugin.getPullService().gemName());
+        else Lang.send(sender, "gems.balance-other", "%player%", target.getName(), "%amount%", com.kazumiii.gachacrate.guis.Ui.number(p.getGems()), "%gems%", plugin.getPullService().gemName());
     }
 
     private void daily(CommandSender sender) {
         if (!(sender instanceof Player player)) return;
         int amount = plugin.getConfig().getInt("gems.daily", 0);
         if (amount <= 0) {
-            Text.send(player, "&cThere's no daily reward on this server.");
+            Lang.send(player, "daily.off");
             return;
         }
         Profile p = plugin.getProfiles().get(player);
         String today = LocalDate.now().toString();
         if (today.equals(p.getLastDailyClaim())) {
             LocalDateTime midnight = LocalDate.now().plusDays(1).atStartOfDay();
-            Text.send(player, "&7Come back in &f" + left(midnight) + " &7for more.");
+            Lang.send(player, "daily.wait", "%time%", left(midnight));
             return;
         }
         p.setLastDailyClaim(today);
         p.addGems(amount);
-        Text.send(player, "&a+" + amount + " " + plugin.getPullService().gemName() + "&a! &7You have &d"
-                + Text.number(p.getGems()) + "&7.");
+        Lang.send(player, "daily.claimed", "%amount%", amount, "%gems%", plugin.getPullService().gemName(),
+                "%total%", com.kazumiii.gachacrate.guis.Ui.number(p.getGems()));
     }
 
     // ------------------------------------------------------------------ admin
     private void admin(CommandSender s, String label, String[] a) {
         if (!s.hasPermission("gacha.admin")) {
-            Text.send(s, "&cYou don't have permission.");
+            Lang.send(s, "general.no-permission");
             return;
         }
         if (a.length == 0 && s instanceof Player p) {
@@ -345,7 +346,7 @@ public class GachaCommand implements TabExecutor {
         });
         Text.send(s, "&a" + name(target) + " now has &d" + Text.number(p.getGems()) + " " + plugin.getPullService().gemName() + "&a.");
         if (target.getPlayer() != null && target.getPlayer() != s && mode.matches("give|add")) {
-            Text.send(target.getPlayer(), "&aYou got &d" + amount + " " + plugin.getPullService().gemName() + "&a!");
+            Lang.send(target.getPlayer(), "gems.received", "%amount%", amount, "%gems%", plugin.getPullService().gemName());
         }
     }
 
@@ -472,7 +473,7 @@ public class GachaCommand implements TabExecutor {
     private Player playerArg(CommandSender sender, String[] args, int index, String otherPerm) {
         if (args.length > index && sender.hasPermission(otherPerm)) {
             Player p = Bukkit.getPlayerExact(args[index]);
-            if (p == null) Text.send(sender, "&cThat player isn't online.");
+            if (p == null) Lang.send(sender, "general.not-online");
             return p;
         }
         if (sender instanceof Player p) return p;

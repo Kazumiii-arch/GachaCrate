@@ -169,7 +169,7 @@ public abstract class WorldAnimation extends BukkitRunnable {
             return;
         }
         wasSneaking = sneaking;
-        if (t % 20 == 1) player.spigot().sendMessage(ChatMessageType.ACTION_BAR, new TextComponent(Text.color("&7Sneak to skip")));
+        if (t % 20 == 1) player.spigot().sendMessage(ChatMessageType.ACTION_BAR, new TextComponent(com.kazumiii.gachacrate.util.Lang.get("pull.skip-hint")));
         step(t);
     }
 

@@ -44,6 +44,7 @@ public final class GachaCrate extends JavaPlugin {
     public void onEnable() {
         instance = this;
         saveDefaultConfig();
+        com.kazumiii.gachacrate.util.Lang.load(this);
 
         backupManager = new BackupManager(this);
         if (getConfig().getBoolean("backups.enabled", true)) backupManager.create("startup");
@@ -126,6 +127,7 @@ public final class GachaCrate extends JavaPlugin {
         com.kazumiii.gachacrate.anim.WorldAnimation.stopAll();
         profiles.saveAll();
         reloadConfig();
+        com.kazumiii.gachacrate.util.Lang.load(this);
         loadContent();
         holograms.stop();
         crates.load();
