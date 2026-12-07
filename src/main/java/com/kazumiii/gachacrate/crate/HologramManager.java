@@ -197,7 +197,7 @@ public class HologramManager implements Listener {
             GachaReward f = featured(banner);
             if (f != null && plugin.getConfig().getBoolean("crates.hologram.show-featured-item", true)) {
                 if (s.item == null || !s.item.isValid()) {
-                    ItemDisplay d = top.getWorld().spawn(top.clone().add(0, h + 0.35, 0), ItemDisplay.class);
+                    ItemDisplay d = top.getWorld().spawn(top.clone().add(0, h + 0.45, 0), ItemDisplay.class);
                     ItemStack shown = f.displayItem();
                     shown.setAmount(1);
                     d.setItemStack(shown);
@@ -237,7 +237,7 @@ public class HologramManager implements Listener {
                     continue;
                 }
                 if (d == null || !d.isValid()) {
-                    d = text(top.clone().add(0, h - 0.15, 0), 0.75f);
+                    d = text(top.clone().add(0, h - 0.62, 0), 0.75f);   // below the spinning item
                     d.setVisibleByDefault(false);
                     p.showEntity(plugin, d);
                     mine.put(p.getUniqueId(), d);
