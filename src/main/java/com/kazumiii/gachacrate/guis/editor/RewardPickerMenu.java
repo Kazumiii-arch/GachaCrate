@@ -79,6 +79,7 @@ public class RewardPickerMenu extends Menu {
             button(i, Items.copy(r.displayItem()).amount(1).name(r.getDisplayName()).lore(lore).glow(has).hideAll().build(), e -> {
                 if (!in.remove(r.getId())) in.add(r.getId());
                 plugin().getBanners().save();
+        plugin().getHolograms().refresh(b.getId());
                 refresh();
             });
         }
@@ -95,11 +96,13 @@ public class RewardPickerMenu extends Menu {
         button(52, Items.of(Material.LIME_DYE).name("&aAdd all shown").build(), e -> {
             for (GachaReward r : all) if (!in.contains(r.getId())) in.add(r.getId());
             plugin().getBanners().save();
+        plugin().getHolograms().refresh(b.getId());
             refresh();
         });
         button(53, Items.of(Material.RED_DYE).name("&cRemove all").build(), e -> {
             in.clear();
             plugin().getBanners().save();
+        plugin().getHolograms().refresh(b.getId());
             refresh();
         });
         button(49, Items.of(Material.CHEST).name("&eEdit rewards").lore("&7Add new rewards (item in hand),", "&7change stars and names.").build(),

@@ -48,6 +48,7 @@ public class BannerEditorMenu extends Menu {
 
     private void save() {
         plugin().getBanners().save();
+        plugin().getHolograms().refresh(b.getId());
         successSound();
     }
 

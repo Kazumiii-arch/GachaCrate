@@ -66,6 +66,7 @@ public class OddsEditorMenu extends Menu {
     private void changed() {
         b.setRules(b.getRules().clamp());
         plugin().getBanners().save();
+        plugin().getHolograms().refresh(b.getId());
         successSound();
         refresh();
     }

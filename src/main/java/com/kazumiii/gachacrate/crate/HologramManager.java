@@ -118,6 +118,11 @@ public class HologramManager implements Listener {
         personal.clear();
     }
 
+    /** Rebuilds the holograms of every crate using this banner (after it was edited). */
+    public void refresh(String bannerId) {
+        for (PlacedCrate c : new ArrayList<>(plugin.getCrates().all())) if (c.banner().equals(bannerId)) remove(c);
+    }
+
     /** Removes one crate's hologram (it is rebuilt on the next update if the crate still exists). */
     public void remove(PlacedCrate c) {
         if (externalLines.remove(c.key()) != null && external != null) {
