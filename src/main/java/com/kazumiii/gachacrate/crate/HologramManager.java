@@ -103,7 +103,8 @@ public class HologramManager implements Listener {
         for (PlacedCrate c : plugin.getCrates().all()) {
             Banner banner = plugin.getBanners().get(c.banner());
             Location top = c.top();
-            if (top == null || !c.isLoaded() || banner == null) {
+            // Hidden while someone is wishing, so the hologram doesn't cover the altar animation.
+            if (top == null || !c.isLoaded() || banner == null || com.kazumiii.gachacrate.anim.AltarAnimation.isBusy(c)) {
                 remove(c);
                 continue;
             }

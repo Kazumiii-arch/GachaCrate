@@ -144,6 +144,11 @@ public class AltarAnimation extends BukkitRunnable {
         return crate == null || BUSY_ALTARS.add(crate.key());
     }
 
+    /** True while someone is wishing on this crate. */
+    public static boolean isBusy(PlacedCrate crate) {
+        return crate != null && BUSY_ALTARS.contains(crate.key());
+    }
+
     public static void release(PlacedCrate crate) {
         if (crate != null) BUSY_ALTARS.remove(crate.key());
     }
