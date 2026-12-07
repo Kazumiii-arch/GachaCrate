@@ -45,19 +45,19 @@ public final class PullAnimation {
                     cancel();
                     return;
                 }
-                String dark = s(g.get("overlay_dark"));
+                String dark = g.inline("overlay_dark");
                 if (t == 0) {
                     player.sendTitle(dark, "", 6, 40, 0);
                     sound(player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 0.6f);
                     sound(player, Sound.BLOCK_BEACON_AMBIENT, 1f, 1.4f);
                 } else if (t >= 8 && t < 28 && (t - 8) % 2 == 0) {
                     int f = (t - 8) / 2;
-                    player.sendTitle(dark, s(g.get("meteor:" + color + ":" + f)), 0, 6, 0);
+                    player.sendTitle(dark, g.inline("meteor:" + color + ":" + f), 0, 6, 0);
                     if (f == 0) sound(player, Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 1f, rarity == 5 ? 0.5f : 0.8f);
                     if (f == 3) sound(player, Sound.ITEM_TRIDENT_RIPTIDE_1, 0.7f, rarity == 5 ? 0.7f : 1.1f);
                     if (f == 7) impact(player, rarity);
                 } else if (t == 28) {
-                    player.sendTitle(s(g.get("overlay_flash")), "", 0, 3, 10);
+                    player.sendTitle(g.inline("overlay_flash"), "", 0, 3, 10);
                     sound(player, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1f, 1.5f);
                 } else if (t == 31) {
                     plugin.getPullService().setBusy(player, false);

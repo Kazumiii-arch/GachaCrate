@@ -59,7 +59,7 @@ public class BannerMenu extends Menu {
         if (!fancy()) return Text.color(banner.getDisplayName() + " &8· &d" + Ui.number(profile().getGems()) + " ◆");
         Glyphs g = plugin().getPack().glyphs();
         Canvas c = new Canvas(g);
-        c.draw(g.get("art:banner:" + banner.getId()), BG_X).draw(g.get("chrome_banner"), BG_X);
+        c.draw(g.picture("art:banner:" + banner.getId()), BG_X).draw(g.picture("chrome_banner"), BG_X);
         GachaReward f = featured();
         Glyph icon = null;
         if (f != null) {

@@ -79,19 +79,19 @@ public class PackBuilder {
             warnings.add("No art/reveal.png; the reveal screen has a plain background.");
             reveal = new BufferedImage(16, 10, BufferedImage.TYPE_INT_ARGB);
         }
-        glyph("art:reveal", cover(reveal, ART_W, ART_HEIGHT), BG_H, ascent(BG_Y));
+        picture("art:reveal", cover(reveal, ART_W, ART_HEIGHT), BG_H, ascent(BG_Y));
         for (BannerArt b : snap.banners()) {
             String name = b.art() == null ? b.id() : b.art();
             BufferedImage a = art("banners/" + name);
             if (a == null) {
                 warnings.add("No picture for banner '" + b.id() + "' (art/banners/" + name + ".png); using the reveal background.");
-                glyphs.put("art:banner:" + b.id(), glyphs.get("art:reveal"));
+                glyphs.putPicture("art:banner:" + b.id(), glyphs.picture("art:reveal"));
                 continue;
             }
-            glyph("art:banner:" + b.id(), cover(a, ART_W, ART_HEIGHT), BG_H, ascent(BG_Y));
+            picture("art:banner:" + b.id(), cover(a, ART_W, ART_HEIGHT), BG_H, ascent(BG_Y));
         }
         for (String chrome : new String[]{"chrome_banner", "chrome_reveal", "chrome_summary_1", "chrome_summary_10"}) {
-            glyph(chrome, ui(chrome), BG_H, ascent(BG_Y));
+            picture(chrome, ui(chrome), BG_H, ascent(BG_Y));
         }
 
         // ---- cards, stars, bursts, slot frames
@@ -102,13 +102,13 @@ public class PackBuilder {
             glyph("slot:" + c + "@row0", ui("slot_" + c), SLOT_FRAME_H, ascent(slotY(0) - 3));
             glyph("slot:" + c + "@row2", ui("slot_" + c), SLOT_FRAME_H, ascent(slotY(18) - 3));
             if (s > 3) for (int f = 0; f < 4; f++) glyph("burst:" + c + ":" + f, ui("burst_" + c + "_" + f), BURST_H, ascent(BURST_Y));
-            for (int f = 0; f < 10; f++) glyph("meteor:" + c + ":" + f, ui("meteor_" + c + "_" + f), 200, subtitleAscent(200));
+            for (int f = 0; f < 10; f++) picture("meteor:" + c + ":" + f, ui("meteor_" + c + "_" + f), 200, subtitleAscent(200));
         }
         glyph("card:gold@banner", ui("card_gold"), CARD_H, ascent(SHOW_CARD_Y));
         glyph("stars:5:gold@banner", ui("stars_5_gold"), STARS_H, ascent(SHOW_STARS_Y));
         glyph("skip", ui("skip"), 18, ascent(SKIP_Y));
-        glyph("overlay_dark", ui("overlay_dark"), 256, titleAscent(256));
-        glyph("overlay_flash", ui("overlay_flash"), 256, titleAscent(256));
+        picture("overlay_dark", ui("overlay_dark"), 256, titleAscent(256));
+        picture("overlay_flash", ui("overlay_flash"), 256, titleAscent(256));
         BufferedImage gem = ui("gem");
         glyph("gem@title", gem, 9, ascent(TITLE_GEM_Y));
         glyph("gem@cost", gem, 9, ascent(COST_Y));
@@ -196,6 +196,49 @@ public class PackBuilder {
         char ch = glyphs.allocate();
         provider(file, ch, height, Math.min(ascent, height));
         glyphs.put(name, new Glyph(ch, advance(img, height)));
+    }
+
+    /** Biggest tile Minecraft keeps (its font atlas is 256x256; a little margin to be safe). */
+    static final int MAX_TILE = 248;
+
+    /**
+     * Registers a big picture as tiles of at most MAX_TILE texture pixels.
+     *
+     * @param height    the whole picture's height on screen (GUI pixels)
+     * @param topAscent ascent that puts the picture's top edge where it belongs
+     */
+    private void picture(String name, BufferedImage img, int height, int topAscent) throws IOException {
+        if (img == null) {
+            warnings.add("Missing built-in picture for " + name);
+            return;
+        }
+        double k = (double) img.getHeight() / height;              // texture pixels per GUI pixel
+        int cols = (img.getWidth() + MAX_TILE - 1) / MAX_TILE;
+        int rows = (img.getHeight() + MAX_TILE - 1) / MAX_TILE;
+        String base = name.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_]", "_");
+        List<Picture.Tile> tiles = new ArrayList<>();
+        for (int r = 0; r < rows; r++) {
+            int ty0 = (int) Math.round((double) r * img.getHeight() / rows), ty1 = (int) Math.round((double) (r + 1) * img.getHeight() / rows);
+            int gy0 = (int) Math.round(ty0 / k), gy1 = (int) Math.round(ty1 / k);
+            for (int c = 0; c < cols; c++) {
+                int tx0 = (int) Math.round((double) c * img.getWidth() / cols), tx1 = (int) Math.round((double) (c + 1) * img.getWidth() / cols);
+                BufferedImage tile = new BufferedImage(tx1 - tx0, ty1 - ty0, BufferedImage.TYPE_INT_ARGB);
+                Graphics2D g = tile.createGraphics();
+                g.drawImage(img, -tx0, -ty0, null);
+                g.dispose();
+                // A nearly invisible pixel in the last column makes Minecraft measure the full tile width,
+                // so the tiles always line up edge to edge.
+                int corner = tile.getRGB(tile.getWidth() - 1, 0);
+                if ((corner >>> 24) == 0) tile.setRGB(tile.getWidth() - 1, 0, 0x01000000);
+                int h = gy1 - gy0;
+                String file = texture(base + "_" + r + "_" + c, tile);
+                char ch = glyphs.allocate();
+                int ascent = topAscent - gy0;
+                provider(file, ch, h, Math.min(ascent, h));
+                tiles.add(new Picture.Tile(new Glyph(ch, advance(tile, h)), (int) Math.round(tx0 / k)));
+            }
+        }
+        glyphs.putPicture(name, new Picture(tiles));
     }
 
     private void vanilla(String name, String file, int height, int ascent) {

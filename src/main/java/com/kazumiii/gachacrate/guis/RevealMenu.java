@@ -64,7 +64,7 @@ public class RevealMenu extends Menu {
         Glyphs g = plugin().getPack().glyphs();
         String color = Ui.colorOf(r.stars());
         Canvas c = new Canvas(g);
-        c.draw(g.get("art:reveal"), BG_X).draw(g.get("chrome_reveal"), BG_X);
+        c.draw(g.picture("art:reveal"), BG_X).draw(g.picture("chrome_reveal"), BG_X);
         if (r.stars() >= 4) c.draw(g.get("burst:" + color + ":" + burstFrame), BURST_X);
         Glyph icon = null;
         if (stage >= 1) {

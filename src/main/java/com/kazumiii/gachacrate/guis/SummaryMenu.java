@@ -51,7 +51,7 @@ public class SummaryMenu extends Menu {
         if (!fancy()) return Text.color("&8Results " + recap);
         Glyphs g = plugin().getPack().glyphs();
         Canvas c = new Canvas(g);
-        c.draw(g.get("art:reveal"), BG_X).draw(g.get(count == 1 ? "chrome_summary_1" : "chrome_summary_10"), BG_X);
+        c.draw(g.picture("art:reveal"), BG_X).draw(g.picture(count == 1 ? "chrome_summary_1" : "chrome_summary_10"), BG_X);
         for (int i = 0; i < sorted.size() && i < SUMMARY_SLOTS.length; i++) {
             int s = slot(i);
             c.draw(g.get("slot:" + Ui.colorOf(sorted.get(i).stars()) + (s < 9 ? "@row0" : "@row2")), slotX(s) - 3);

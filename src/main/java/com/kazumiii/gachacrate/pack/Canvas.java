@@ -34,6 +34,13 @@ public class Canvas {
         return this;
     }
 
+    /** Draws a tiled picture with its left edge at chest x. */
+    public Canvas draw(Picture p, int chestX) {
+        if (p == null) return this;
+        for (Picture.Tile t : p.tiles()) draw(t.glyph(), chestX + t.dx());
+        return this;
+    }
+
     /** Writes normal text (already colored with §) at chest x on the title line. */
     public Canvas text(String legacy, int chestX) {
         at(chestX);

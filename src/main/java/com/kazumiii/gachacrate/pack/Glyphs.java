@@ -14,6 +14,7 @@ public class Glyphs {
     /** Space characters: one for each power of two, both directions. */
     private final Map<Integer, Character> spaces = new LinkedHashMap<>();
     private final Map<String, Glyph> glyphs = new HashMap<>();
+    private final Map<String, Picture> pictures = new HashMap<>();
     private final Map<String, Map<Character, Glyph>> digits = new HashMap<>();
     private char next;
 
@@ -42,6 +43,31 @@ public class Glyphs {
         digits.computeIfAbsent(row, r -> new HashMap<>()).put(digit, g);
     }
 
+    void putPicture(String name, Picture p) {
+        pictures.put(name, p);
+    }
+
+    /** A big picture, cut into tiles because Minecraft drops font pictures larger than 256x256. */
+    public Picture picture(String name) {
+        return pictures.get(name);
+    }
+
+    /**
+     * A picture as a standalone string, for the on-screen title and subtitle.
+     * Each tile has its row height built in, so pictures with several rows work too.
+     */
+    public String inline(String name) {
+        Picture p = pictures.get(name);
+        if (p == null) return "";
+        StringBuilder sb = new StringBuilder("§f");
+        int x = 0;
+        for (Picture.Tile t : p.tiles()) {
+            sb.append(space(t.dx() - x)).append(t.glyph().ch());
+            x = t.dx() + t.glyph().advance();
+        }
+        return sb.toString();
+    }
+
     public Glyph get(String name) {
         return glyphs.get(name);
     }
@@ -56,7 +82,9 @@ public class Glyphs {
     }
 
     public int count() {
-        return glyphs.size();
+        int n = glyphs.size();
+        for (Picture p : pictures.values()) n += p.tiles().size();
+        return n;
     }
 
     /** Characters that move the cursor by {@code px} (negative = left). */
