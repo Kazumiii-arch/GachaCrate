@@ -118,6 +118,13 @@ Each pull rolls for a 5★ at the base rate. From the soft-pity pull, the chance
 
 With the defaults, players get a 5★ every **~62 pulls** on average (a 1.6% overall rate), and **2 in 3** of them are the rate-up. Use `/gacha admin simulate <banner>` to test your own numbers.
 
+## Usage stats
+
+GachaCrate sends anonymous usage stats every 2 hours so the developer can see how many servers use it:
+a random server ID, the server type and version (e.g. Paper 1.21.4), the online player count and the
+plugin version. Nothing about players, worlds or your server's address. Turn it off with `stats: false`
+in `config.yml`.
+
 ## Building
 
 ```

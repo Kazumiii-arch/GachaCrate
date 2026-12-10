@@ -138,6 +138,10 @@ backups:
 menus:
   click-sound: true
 
+# Anonymous usage stats: shows the developer how many servers use GachaCrate.
+# Sends a random server ID, server type and version, player count and plugin version. Nothing else.
+stats: true
+
 update-checker:
   enabled: true
   notify-admins: true

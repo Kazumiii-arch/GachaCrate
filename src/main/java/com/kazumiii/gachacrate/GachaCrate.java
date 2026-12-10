@@ -15,6 +15,7 @@ import com.kazumiii.gachacrate.guis.MenuListener;
 import com.kazumiii.gachacrate.holograms.GachaPlaceholders;
 import com.kazumiii.gachacrate.listeners.ProfileListener;
 import com.kazumiii.gachacrate.profile.ProfileManager;
+import com.kazumiii.gachacrate.stats.UsageStats;
 import com.kazumiii.gachacrate.util.UpdateChecker;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
@@ -84,6 +85,7 @@ public final class GachaCrate extends JavaPlugin {
         UpdateChecker updateChecker = new UpdateChecker(this);
         getServer().getPluginManager().registerEvents(updateChecker, this);
         updateChecker.start();
+        new UsageStats(this).start();
 
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
             try {
