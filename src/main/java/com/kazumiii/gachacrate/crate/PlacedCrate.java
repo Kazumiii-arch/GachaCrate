@@ -33,10 +33,6 @@ public record PlacedCrate(String id, String world, int x, int y, int z, String b
         return w == null ? null : new Location(w, x + 0.5, y + 0.5, z + 0.5);
     }
 
-    public boolean is(Block b) {
-        return b != null && b.getX() == x && b.getY() == y && b.getZ() == z && b.getWorld().getName().equals(world);
-    }
-
     public String key() {
         return world + ":" + x + ":" + y + ":" + z;
     }

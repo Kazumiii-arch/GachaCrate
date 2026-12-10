@@ -41,8 +41,6 @@ public class ProfileManager {
         if (!folder.exists()) folder.mkdirs();
     }
 
-    public File getFolder() { return folder; }
-
     /** Profile of an online player (loads it if needed). */
     public Profile get(Player player) {
         return online.computeIfAbsent(player.getUniqueId(), id -> {
@@ -50,13 +48,6 @@ public class ProfileManager {
             p.setName(player.getName());
             return p;
         });
-    }
-
-    /** Online or offline profile; null if the player never played. Not kept in memory if offline. */
-    public Profile getAny(UUID uuid) {
-        Profile p = online.get(uuid);
-        if (p != null) return p;
-        return file(uuid).exists() ? read(uuid) : null;
     }
 
     public void load(Player player) {

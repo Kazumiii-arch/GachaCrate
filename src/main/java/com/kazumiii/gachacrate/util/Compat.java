@@ -97,9 +97,4 @@ public final class Compat {
             meta.removeItemFlags(ItemFlag.HIDE_ENCHANTS);
         }
     }
-
-    public static boolean hasGlow(ItemMeta meta) {
-        Enchantment enchant = glowEnchantment();
-        return meta != null && enchant != null && meta.hasEnchant(enchant) && meta.hasItemFlag(ItemFlag.HIDE_ENCHANTS);
-    }
 }

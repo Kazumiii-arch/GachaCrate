@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 
 /**
  * Keeps copies of rewards.yml and banners.yml in plugins/GachaCrate/backups/, so a bad edit
- * (or a deleted crate) can be undone with /gacha backup restore or the Backups menu.
+ * (or a deleted crate) can be undone with /gacha admin backup restore <name>.
  * <p>
  * A backup is made automatically when the plugin starts and, at most once per interval,
  * right before rewards.yml or banners.yml is overwritten. Old backups are removed when there are too many.

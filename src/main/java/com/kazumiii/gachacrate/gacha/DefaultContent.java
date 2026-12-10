@@ -1,6 +1,5 @@
 package com.kazumiii.gachacrate.gacha;
 
-import com.kazumiii.gachacrate.util.Text;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
@@ -123,10 +122,5 @@ public final class DefaultContent {
         }
         stack.setItemMeta(meta);
         return stack;
-    }
-
-    @SuppressWarnings("unused")
-    private static String c(String s) {
-        return Text.color(s);
     }
 }

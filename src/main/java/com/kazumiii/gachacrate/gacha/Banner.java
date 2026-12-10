@@ -58,7 +58,6 @@ public class Banner {
     public void setEnds(LocalDateTime ends) { this.ends = ends; }
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
-    public String getArt() { return art; }
     public void setArt(String art) { this.art = art == null || art.isBlank() ? null : art.toLowerCase(Locale.ROOT); }
     public String getAnimation() { return animation; }
     public void setAnimation(String animation) { this.animation = animation == null || animation.isBlank() ? null : animation.toLowerCase(Locale.ROOT); }

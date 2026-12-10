@@ -58,13 +58,6 @@ public final class Text {
         return color(GachaCrate.getInstance().getConfig().getString("prefix", "&2&lGacha&a&lCrate &8» &r"));
     }
 
-    /** Fills PlaceholderAPI placeholders for a player, if PlaceholderAPI is installed. */
-    public static String papi(org.bukkit.entity.Player player, String text) {
-        GachaCrate plugin = GachaCrate.getInstance();
-        if (plugin == null || !plugin.isPlaceholderApiEnabled() || text == null || text.indexOf('%') < 0) return text;
-        return com.kazumiii.gachacrate.holograms.PlaceholderHook.apply(player, text);
-    }
-
     /** Sends a message with the plugin prefix. Supports '&' and '§' colors. */
     public static void send(CommandSender to, String message) {
         to.sendMessage(prefix() + color(message));

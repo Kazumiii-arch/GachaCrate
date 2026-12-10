@@ -42,10 +42,6 @@ public final class EconomyHook {
         return response.errorMessage == null || response.errorMessage.isEmpty() ? "Payment failed." : response.errorMessage;
     }
 
-    public void refund(OfflinePlayer player, double amount) {
-        economy().depositPlayer(player, amount);
-    }
-
     public String format(double amount) {
         return economy().format(amount);
     }

@@ -286,10 +286,7 @@ public class GachaCommand implements TabExecutor {
                 Text.send(s, "&aReloaded: " + plugin.getBanners().all().size() + " banners, "
                         + plugin.getRewardCatalog().all().size() + " rewards.");
             }
-            case "backup" -> {
-                String name = plugin.getBackupManager().create("manual");
-                Text.send(s, name == null ? "&cNothing to back up." : "&aSaved backup &f" + name);
-            }
+            case "backup" -> backup(s, label, a);
             case "simulate" -> simulate(s, label, a);
             case "place", "setcrate" -> place(s, label, a);
             case "remove", "removecrate" -> removeCrate(s);
@@ -304,7 +301,7 @@ public class GachaCommand implements TabExecutor {
                 line(s, label, "admin gems <give|take|set> <player> <amount>", "change gems (works offline)");
                 line(s, label, "admin resetpity <player> [group]", "reset pity");
                 line(s, label, "admin simulate <banner> [pulls]", "test the odds without giving anything");
-                line(s, label, "admin backup", "back up rewards.yml and banners.yml");
+                line(s, label, "admin backup [list|restore <name>]", "back up, list or restore rewards and banners");
                 line(s, label, "admin reload", "reload config and files");
                 s.sendMessage(Text.color("&8&m                                    "));
             }
@@ -348,6 +345,31 @@ public class GachaCommand implements TabExecutor {
         if (target.getPlayer() != null && target.getPlayer() != s && mode.matches("give|add")) {
             Lang.send(target.getPlayer(), "gems.received", "%amount%", amount, "%gems%", plugin.getPullService().gemName());
         }
+    }
+
+    private void backup(CommandSender s, String label, String[] a) {
+        String mode = a.length >= 2 ? a[1].toLowerCase(Locale.ROOT) : "";
+        if (mode.equals("list")) {
+            List<String> names = plugin.getBackupManager().list();
+            if (names.isEmpty()) {
+                Text.send(s, "&7No backups yet.");
+                return;
+            }
+            Text.send(s, "&6Backups &7(newest first):");
+            for (String n : names.subList(0, Math.min(10, names.size()))) s.sendMessage(Text.color("  &f" + n));
+            return;
+        }
+        if (mode.equals("restore")) {
+            if (a.length < 3) {
+                Text.send(s, "&cUsage: /" + label + " admin backup restore <name> &7(see /" + label + " admin backup list)");
+                return;
+            }
+            String error = plugin.getBackupManager().restore(a[2]);
+            Text.send(s, error == null ? "&aRestored &f" + a[2] + "&a. Your previous files were backed up first." : "&c" + error);
+            return;
+        }
+        String name = plugin.getBackupManager().create("manual");
+        Text.send(s, name == null ? "&cNothing to back up." : "&aSaved backup &f" + name);
     }
 
     private void resetPity(CommandSender s, String label, String[] a) {
@@ -524,6 +546,8 @@ public class GachaCommand implements TabExecutor {
             if (args.length == 2) out.addAll(List.of("editor", "help", "place", "remove", "crates", "gems", "resetpity", "simulate", "backup", "reload"));
             else if (args.length == 3 && args[1].equalsIgnoreCase("place")) for (Banner b : plugin.getBanners().all()) out.add(b.getId());
             else if (args.length == 3 && args[1].equalsIgnoreCase("gems")) out.addAll(List.of("give", "take", "set"));
+            else if (args.length == 3 && args[1].equalsIgnoreCase("backup")) out.addAll(List.of("list", "restore"));
+            else if (args.length == 4 && args[1].equalsIgnoreCase("backup") && args[2].equalsIgnoreCase("restore")) out.addAll(plugin.getBackupManager().list());
             else if (args.length == 3 && args[1].equalsIgnoreCase("simulate")) for (Banner b : plugin.getBanners().all()) out.add(b.getId());
             else if ((args.length == 4 && args[1].equalsIgnoreCase("gems")) || (args.length == 3 && args[1].equalsIgnoreCase("resetpity"))) {
                 for (Player p : Bukkit.getOnlinePlayers()) out.add(p.getName());

@@ -11,7 +11,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -55,7 +54,6 @@ public class GachaReward {
     public List<String> getCommands() { return commands; }
     public ItemStack getIcon() { return icon == null ? null : icon.clone(); }
     public void setIcon(ItemStack icon) { this.icon = icon == null ? null : icon.clone(); }
-    public String getCard() { return card; }
     public void setCard(String card) { this.card = card == null || card.isBlank() ? null : card.toLowerCase(Locale.ROOT); }
     public List<String> getDescription() { return description; }
     public String getRawName() { return name; }
@@ -159,14 +157,5 @@ public class GachaReward {
         r.setCard(s.getString("card"));
         r.description.addAll(s.getStringList("description"));
         return r;
-    }
-
-    /** Small snapshot for history records (rewards can be deleted later). */
-    public Map<String, Object> summary() {
-        Map<String, Object> m = new HashMap<>();
-        m.put("id", id);
-        m.put("stars", stars);
-        m.put("name", Text.strip(getDisplayName()));
-        return m;
     }
 }

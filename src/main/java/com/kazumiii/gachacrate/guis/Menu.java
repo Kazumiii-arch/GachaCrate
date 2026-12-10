@@ -114,11 +114,6 @@ public abstract class Menu implements InventoryHolder {
         }
     }
 
-    protected void fillRow(int row, Material pane) {
-        ItemStack filler = Items.filler(pane);
-        for (int i = row * 9; i < row * 9 + 9; i++) inventory.setItem(i, filler);
-    }
-
     // ------------------------------------------------------------------
     // Event handling (called by MenuListener)
     // ------------------------------------------------------------------
@@ -174,19 +169,6 @@ public abstract class Menu implements InventoryHolder {
         return OPEN_MENUS.get(player.getUniqueId()) == this && player.isOnline();
     }
 
-    /** Gives back anything left in the free slots (e.g. when a menu is closed without confirming). */
-    protected void returnFreeSlotItems() {
-        if (inventory == null) return;
-        for (int slot : getFreeSlots()) {
-            ItemStack item = inventory.getItem(slot);
-            if (item == null || item.getType() == Material.AIR) continue;
-            inventory.setItem(slot, null);
-            for (ItemStack leftover : player.getInventory().addItem(item).values()) {
-                player.getWorld().dropItemNaturally(player.getLocation(), leftover);
-            }
-        }
-    }
-
     /** The soft "click" heard when pressing a button (menus.click-sound in config.yml). */
     protected void clickSound() {
         if (!plugin().getConfig().getBoolean("menus.click-sound", true)) return;
@@ -203,14 +185,6 @@ public abstract class Menu implements InventoryHolder {
     protected void errorSound() {
         if (!plugin().getConfig().getBoolean("menus.click-sound", true)) return;
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, 0.6f);
-    }
-
-    /** Checks a permission and tells the player (with a sound) if they don't have it. */
-    protected boolean allowed(String permission, String what) {
-        if (player.hasPermission(permission)) return true;
-        errorSound();
-        com.kazumiii.gachacrate.util.Text.send(player, "&cYou don't have permission to " + what + ".");
-        return false;
     }
 
     /** Opens another menu one tick later (safe to call from inside click handlers). */

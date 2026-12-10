@@ -59,7 +59,7 @@ Spigot / Paper **1.20.4 – 1.21.x** · Java 17+ · Free
 | `/gacha admin gems <give\|take\|set> <player> <amount>` | Change gems (works offline) |
 | `/gacha admin resetpity <player> [group]` | Reset pity |
 | `/gacha admin simulate <banner> [pulls]` | Test the odds without giving anything |
-| `/gacha admin backup` | Back up the data files |
+| `/gacha admin backup [list\|restore <name>]` | Back up the data files, list backups or restore one |
 | `/gacha admin reload` | Reload config and files |
 
 Aliases: `/wish`, `/gc`, `/crates`.
