@@ -1,61 +1,144 @@
 # ========================================================================
-# File: config.yml
-# Location: /src/main/resources/config.yml
+#  GachaCrate by Kazumiii
+#  Docs: https://github.com/Kazumiii-arch/GachaCrate
 # ========================================================================
-# GachaCrate Plugin by Kazumiii - Main Configuration
+# Most things are edited in-game: /gacha admin opens the editor. Player text is in messages.yml.
+# Banners and rewards are saved in banners.yml and rewards.yml, placed crates in placed-crates.yml.
+# After editing files by hand: /gacha admin reload
 
-# The 'crate-opening-mode' setting has been removed from here.
-# It is now configured per-crate in the /gacha GUI for maximum flexibility.
+# Shown in front of plugin messages. '&' color codes and '&#RRGGBB' hex colors work.
+prefix: "&6&lGacha &8» &r"
 
-# --- KEY APPEARANCE ---
-# Customize the look of all gacha keys.
-key-appearance:
-  # The material to use for the key. A list of valid materials can be found here:
-  # https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Material.html
-  material: "TRIPWIRE_HOOK"
-  # Set to true to make the key have an enchantment glow.
-  glowing: true
+# ------------------------------------------------------------------------
+# GEMS - the currency players pull with
+# ------------------------------------------------------------------------
+gems:
+  name: "&dGems"
+  # Gems a brand-new player starts with (1600 = one 10-pull at the default price). 0 = none.
+  starting: 1600
+  # Free gems players can claim once a day (/gacha daily or the menu). 0 = off. Resets at midnight.
+  daily: 160
 
-# Set the minimum rarity ID (from the list below) that should be announced
-# to the whole server when a player wins it.
-broadcast-minimum-rarity: "MYTHIC"
+# Buy gems with server money. Needs Vault and an economy plugin (EssentialsX, CMI...).
+# The shop button only shows when an economy is found.
+shop:
+  enabled: true
+  packs:
+    pouch:
+      name: "&dGem Pouch"
+      gems: 160
+      price: 1000
+      icon: AMETHYST_SHARD
+    bag:
+      name: "&dGem Bag"
+      gems: 1600
+      price: 9000
+      icon: AMETHYST_CLUSTER
+    chest:
+      name: "&5&lGem Chest"
+      gems: 8000
+      price: 40000
+      icon: AMETHYST_BLOCK
 
-# --- MESSAGES ---
-# You can customize the message a player receives the first time they get a key.
-# Use {player} for the player's name. Use '&' for color codes.
-messages:
-  first-key-welcome:
-    - "&e&l---------------------------------"
-    - "&6&lWelcome to Gacha Crates!"
-    - ""
-    - "&fYou've received your first key, {player}!"
-    - "&fTo use it, just &bhold the key in your hand§f and §bright-click§f."
-    - ""
-    - "&7You can preview crate rewards with &e/gacha view <name>"
-    - "&e&l---------------------------------"
+# ------------------------------------------------------------------------
+# WISH ANIMATION
+# ------------------------------------------------------------------------
+# Each banner picks its own animation in the editor. This is the default for banners that don't.
+#   altar    - a ring of light forms, orbs fly out of the crate and burst into the rewards
+#   starfall - shooting stars fall onto the crate, then open one by one
+#   vortex   - orbs whirl around the crate, then fan out and burst
+#   roulette - the classic crate spinner in a menu
+#   instant  - no animation, straight to the results
+# No resource pack is needed for any of them. Players can sneak to skip.
+animation:
+  enabled: true
+  default: altar
+  # Let nearby players see your wish (great for showing off 5-stars). false = only you see it.
+  visible-to-others: true
+  # How long the revealed rewards float before flying to the player.
+  hold-seconds: 3
 
-# Define all available rarities here.
-# 'order' is used to determine which rarities are "better" than others.
-# Higher numbers are better. Used for broadcast and pity checks.
-rarities:
-  COMMON:
-    display-name: "&fCommon"
-    color: "WHITE"
-    order: 1
-  RARE:
-    display-name: "&9Rare"
-    color: "BLUE"
-    order: 2
-  EPIC:
-    display-name: "&5Epic"
-    color: "DARK_PURPLE"
-    order: 3
-  MYTHIC:
-    display-name: "&6Mythic"
-    color: "GOLD"
-    order: 4
-  DIVINE:
-    display-name: "&bDivine"
-    color: "AQUA"
-    order: 5
-    
+# ------------------------------------------------------------------------
+# PLACED CRATES
+# ------------------------------------------------------------------------
+# Place one: look at a block and use /gacha admin place <banner>. Remove: sneak + break it.
+# Right-click = wish menu · Left-click = rewards & odds · Sneak + right-click = quick single wish.
+crates:
+  sneak-quick-wish: true
+
+  particles:
+    # Default style for banners that don't pick one in the editor:
+    # halo, helix, orbit, beacon, sparkle, runes, flames, none
+    default: halo
+    view-distance: 24
+
+  hologram:
+    enabled: true
+    # auto           - FancyHolograms or DecentHolograms if installed, otherwise builtin
+    # builtin        - made by GachaCrate itself (no plugin needed). Shows each player THEIR OWN pity.
+    # decentholograms, fancyholograms - use that plugin (needs PlaceholderAPI for the personal pity line)
+    # commands       - any other hologram plugin, using the commands below
+    # The spinning rate-up item and the crate particles show with every provider.
+    provider: auto
+    # Blocks above the crate.
+    height: 1.0
+
+    # --- builtin only ---
+    view-distance: 32
+    personal-distance: 10
+    background-opacity: 70
+    show-featured-item: true
+    # %banner% %type% %featured% %cost% %gems%  (lines with %featured% are hidden when nothing is on rate-up)
+    lines:
+      - "%banner%"
+      - "%type%"
+      - "%featured%"
+      - "&eRight-click &7to wish  &8·  &eLeft-click &7to preview"
+    # The line only the player near the crate sees:
+    # %left% %left4% %pity% %hard% %guaranteed% %gems_amount% %gems%
+    personal: "&6★5 &fin at most %left% &8· &d★4 &fin %left4%%guaranteed%\n&7You have &d%gems_amount% %gems%"
+
+    # --- decentholograms, fancyholograms, commands ---
+    # PlaceholderAPI placeholders work here and show each player their own values.
+    # {banner} becomes the banner's id.
+    external-lines:
+      - "%banner%"
+      - "%type%"
+      - "%featured%"
+      - "&6★5 &fin %gacha_left_{banner}% &8· &d★4 &fin %gacha_left4_{banner}%"
+      - "&eRight-click &7to wish  &8·  &eLeft-click &7to preview"
+    # For provider: commands. {name} {world} {x} {y} {z} {line} {line1}... {lines}
+    # create runs once, add-line runs for every line ({line}), delete removes it.
+    # Example for a plugin with "holo create <name> <world> <x> <y> <z> <text>" and "holo addline <name> <text>":
+    commands:
+      create:
+        - "holo create {name} {world} {x} {y} {z} {line1}"
+      add-line: []
+      delete:
+        - "holo delete {name}"
+
+# ------------------------------------------------------------------------
+# DATA
+# ------------------------------------------------------------------------
+history:
+  # Pulls each player keeps (shown in /gacha history).
+  keep: 100
+  # Also log every pull to plugins/GachaCrate/logs/pulls-<month>.log (handy for support).
+  log-file: true
+
+# Player data is saved on quit and every few minutes. 0 = only on quit and shutdown.
+autosave-minutes: 5
+
+# Copies of rewards.yml, banners.yml and placed-crates.yml in plugins/GachaCrate/backups.
+backups:
+  enabled: true
+  interval-minutes: 30
+  keep: 20
+
+menus:
+  click-sound: true
+
+update-checker:
+  enabled: true
+  notify-admins: true
+  github-repository: "Kazumiii-arch/GachaCrate"

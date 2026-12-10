@@ -1,149 +1,147 @@
 package com.kazumiii.gachacrate;
 
-import com.kazumiii.gachacrate.commands.CommandGacha;
-import com.kazumiii.gachacrate.config.ConfigManager;
+import com.kazumiii.gachacrate.backup.BackupManager;
+import com.kazumiii.gachacrate.commands.GachaCommand;
+import com.kazumiii.gachacrate.crate.CrateListener;
 import com.kazumiii.gachacrate.crate.CrateManager;
-import com.kazumiii.gachacrate.storage.AsyncStorage;
-import com.kazumiii.gachacrate.stats.PlayerStatsManager;
-import com.kazumiii.gachacrate.ui.GUIManager;
-import com.kazumiii.gachacrate.utils.BackupTask;
-import com.kazumiii.gachacrate.utils.PlaceholderHook;
-import org.bukkit.Bukkit;
+import com.kazumiii.gachacrate.crate.HologramManager;
+import com.kazumiii.gachacrate.gacha.BannerManager;
+import com.kazumiii.gachacrate.gacha.DefaultContent;
+import com.kazumiii.gachacrate.gacha.PullLog;
+import com.kazumiii.gachacrate.gacha.PullService;
+import com.kazumiii.gachacrate.gacha.RewardCatalog;
+import com.kazumiii.gachacrate.guis.Menu;
+import com.kazumiii.gachacrate.guis.MenuListener;
+import com.kazumiii.gachacrate.holograms.GachaPlaceholders;
+import com.kazumiii.gachacrate.listeners.ProfileListener;
+import com.kazumiii.gachacrate.profile.ProfileManager;
+import com.kazumiii.gachacrate.util.UpdateChecker;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.logging.Level;
 
 /**
- * Main plugin class for GachaCrate (Premium upgrade).
- * - Registers managers
- * - Loads configs
- * - Hooks PlaceholderAPI if available
- * - Starts async save/backup tasks
+ * GachaCrate 3: banner gacha with pity, rate-up rewards, gems and pull history.
  */
 public final class GachaCrate extends JavaPlugin {
 
     private static GachaCrate instance;
 
-    private ConfigManager configManager;
-    private CrateManager crateManager;
-    private AsyncStorage asyncStorage;
-    private GUIManager guiManager;
-    private PlayerStatsManager statsManager;
-
-    @Override
-    public void onLoad() {
-        instance = this;
-        // We set up logging early if needed
-        getLogger().info("GachaCrate is loading (premium systems prepared)...");
-    }
+    private BackupManager backupManager;
+    private RewardCatalog rewardCatalog;
+    private BannerManager banners;
+    private ProfileManager profiles;
+    private PullService pullService;
+    private PullLog pullLog;
+    private CrateManager crates;
+    private com.kazumiii.gachacrate.shop.GemShop gemShop;
+    private HologramManager holograms;
 
     @Override
     public void onEnable() {
-        try {
-            // Ensure data folder exists
-            saveDefaultConfig();
+        instance = this;
+        saveDefaultConfig();
+        com.kazumiii.gachacrate.util.Lang.load(this);
 
-            // Managers
-            this.configManager = new ConfigManager(this);
-            this.asyncStorage  = new AsyncStorage(this);
-            this.crateManager  = new CrateManager(this);
-            this.guiManager    = new GUIManager(this);
-            this.statsManager  = new PlayerStatsManager(this);
+        backupManager = new BackupManager(this);
+        if (getConfig().getBoolean("backups.enabled", true)) backupManager.create("startup");
 
-            // Load config-driven defaults
-            configManager.loadAll();
-
-            // Load crates from storage (async)
-            asyncStorage.loadAllCrates(result -> {
-                // result: success callback
-                if (!result) {
-                    getLogger().warning("Crate load reported issues — falling back to defaults.");
-                } else {
-                    getLogger().info("Crates loaded successfully.");
-                }
-                // After crates load, register commands and listeners to avoid race conditions
-                registerCommands();
-                registerListeners();
-            });
-
-            // Hook PlaceholderAPI (optional)
-            if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
-                new PlaceholderHook(this).register();
-                getLogger().info("PlaceholderAPI detected — placeholders registered.");
-            }
-
-            // Schedule periodic async saves (config-driven)
-            int saveInterval = configManager.getSaveIntervalSeconds();
-            if (saveInterval > 0) {
-                Bukkit.getScheduler().runTaskTimerAsynchronously(this, () -> {
-                    getLogger().fine("Running scheduled async save of crates & stats...");
-                    asyncStorage.saveAllCrates();
-                    asyncStorage.saveAllPlayerStats();
-                }, saveInterval * 20L, saveInterval * 20L);
-            }
-
-            // Schedule backups
-            int backupIntervalMinutes = configManager.getBackupIntervalMinutes();
-            if (backupIntervalMinutes > 0) {
-                new BackupTask(this).start(backupIntervalMinutes);
-            }
-
-            // Register a shutdown save hook just in case
-            getLogger().info("GachaCrate (premium) enabled. Version: " + getDescription().getVersion());
-        } catch (Throwable t) {
-            getLogger().log(Level.SEVERE, "Failed to enable GachaCrate", t);
-            // If serious issue, disable plugin gracefully
-            Bukkit.getPluginManager().disablePlugin(this);
+        rewardCatalog = new RewardCatalog(this);
+        banners = new BannerManager(this);
+        if (!rewardCatalog.fileExists() && !banners.fileExists()) {
+            // First start: two banners and a set of rewards so the plugin works right away.
+            DefaultContent.create(rewardCatalog, banners);
+            rewardCatalog.save();
+            banners.save();
+            getLogger().info("Created starter banners (dawnfire, starlight). Change them in /gacha admin.");
         }
+        loadContent();
+
+        profiles = new ProfileManager(this);
+        pullService = new PullService(this);
+        pullLog = new PullLog(this);
+
+        GachaCommand command = new GachaCommand(this);
+        PluginCommand gacha = getCommand("gacha");
+        if (gacha != null) {
+            gacha.setExecutor(command);
+            gacha.setTabCompleter(command);
+        }
+
+        getServer().getPluginManager().registerEvents(new MenuListener(), this);
+        getServer().getPluginManager().registerEvents(new ProfileListener(this), this);
+
+        gemShop = new com.kazumiii.gachacrate.shop.GemShop(this);
+        crates = new CrateManager(this);
+        crates.load();
+        holograms = new HologramManager(this);
+        getServer().getPluginManager().registerEvents(new CrateListener(this), this);
+        getServer().getPluginManager().registerEvents(holograms, this);
+        holograms.start();
+
+        UpdateChecker updateChecker = new UpdateChecker(this);
+        getServer().getPluginManager().registerEvents(updateChecker, this);
+        updateChecker.start();
+
+        if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
+            try {
+                new GachaPlaceholders(this).register();
+            } catch (Throwable t) {
+                getLogger().log(Level.WARNING, "Could not hook into PlaceholderAPI.", t);
+            }
+        }
+
+        for (Player player : getServer().getOnlinePlayers()) profiles.load(player);
+        profiles.startAutosave();
+
+        getLogger().info("GachaCrate " + getDescription().getVersion() + " enabled: " + banners.active().size()
+                + " banners running, " + rewardCatalog.all().size() + " rewards, " + crates.all().size() + " crates placed.");
+    }
+
+    private void loadContent() {
+        rewardCatalog.load();
+        banners.load();
+        int empty = 0;
+        for (var b : banners.all()) if (b.contents(rewardCatalog).size() == 0) empty++;
+        if (empty > 0) getLogger().warning(empty + " banner(s) have no rewards and can't be pulled on.");
     }
 
     @Override
     public void onDisable() {
-        getLogger().info("GachaCrate is disabling — saving data synchronously...");
-        try {
-            // Perform a final synchronous save on disable to avoid data loss
-            asyncStorage.saveAllCratesSync();
-            asyncStorage.saveAllPlayerStatsSync();
-        } catch (Exception e) {
-            getLogger().log(Level.SEVERE, "Error saving data on disable", e);
+        Menu.closeAll();
+        if (profiles != null) {
+            profiles.stopAutosave();
+            profiles.saveAll();
         }
+        com.kazumiii.gachacrate.anim.WorldAnimation.stopAll();
+        if (holograms != null) holograms.stop();
         getLogger().info("GachaCrate disabled.");
     }
 
-    private void registerCommands() {
-        getCommand("gacha").setExecutor(new CommandGacha(this));
-        // optionally set tab completer if implemented
+    /** /gacha reload: config.yml, rewards.yml and banners.yml. Player data stays as it is. */
+    public void reloadAll() {
+        Menu.closeAll();
+        com.kazumiii.gachacrate.anim.WorldAnimation.stopAll();
+        profiles.saveAll();
+        reloadConfig();
+        com.kazumiii.gachacrate.util.Lang.load(this);
+        loadContent();
+        holograms.stop();
+        crates.load();
+        holograms.start();
+        profiles.startAutosave();
     }
 
-    private void registerListeners() {
-        // Register listeners (GUI click, crate block interaction, player join/quit)
-        Bukkit.getPluginManager().registerEvents(new com.kazumiii.gachacrate.listeners.PlayerListener(this), this);
-        Bukkit.getPluginManager().registerEvents(new com.kazumiii.gachacrate.listeners.CrateBlockListener(this), this);
-        Bukkit.getPluginManager().registerEvents(guiManager, this); // GUIManager implements Listener
-    }
-
-    // Getters for managers so other classes can access them
-    public static GachaCrate getInstance() {
-        return instance;
-    }
-
-    public ConfigManager getConfigManager() {
-        return configManager;
-    }
-
-    public CrateManager getCrateManager() {
-        return crateManager;
-    }
-
-    public AsyncStorage getAsyncStorage() {
-        return asyncStorage;
-    }
-
-    public GUIManager getGuiManager() {
-        return guiManager;
-    }
-
-    public PlayerStatsManager getStatsManager() {
-        return statsManager;
-    }
+    public static GachaCrate getInstance() { return instance; }
+    public BackupManager getBackupManager() { return backupManager; }
+    public RewardCatalog getRewardCatalog() { return rewardCatalog; }
+    public BannerManager getBanners() { return banners; }
+    public ProfileManager getProfiles() { return profiles; }
+    public PullService getPullService() { return pullService; }
+    public PullLog getPullLog() { return pullLog; }
+    public CrateManager getCrates() { return crates; }
+    public com.kazumiii.gachacrate.shop.GemShop getGemShop() { return gemShop; }
+    public HologramManager getHolograms() { return holograms; }
 }

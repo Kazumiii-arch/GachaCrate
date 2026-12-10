@@ -1,78 +1,48 @@
 name: GachaCrate
-version: '1.4.0'
+version: '${version}'
 main: com.kazumiii.gachacrate.GachaCrate
 api-version: '1.20'
 author: Kazumiii
-description: A Minecraft Survival server gacha crate plugin with full in-game editing.
+description: Gacha crates with pity, rate-up rewards, 10-pulls, gems, holograms, an in-game editor and five wish animations.
+website: https://github.com/Kazumiii-arch/GachaCrate
 
-softdepend: [DecentHolograms, PlaceholderAPI]
+softdepend: [PlaceholderAPI, Vault, DecentHolograms, FancyHolograms]
 
 commands:
   gacha:
-    description: Main command for the GachaCrate plugin.
-    usage: /gacha <subcommand>
-    aliases: [gc, crate]
+    description: Wish menu, banners, pity, history, gems and the admin editor.
+    usage: /gacha help
+    aliases: [wish, gc, crates]
+
 permissions:
   gacha.*:
-    description: Grants access to all GachaCrate features.
+    description: Everything in GachaCrate.
+    default: op
     children:
-      - gacha.admin
-      - gacha.user
-  gacha.admin:
-    description: Grants access to all admin commands.
-    children:
-      - gacha.admin.create
-      - gacha.admin.delete
-      - gacha.admin.additem
-      - gacha.admin.addcmd
-      - gacha.admin.edit
-      - gacha.admin.givekey
-      - gacha.admin.stats.other
-      - gacha.admin.setblock
+      gacha.admin: true
+      gacha.user: true
+
   gacha.user:
-    description: Grants access to all user-level commands and actions.
+    description: All player features (wish, menus, daily gems, shop).
+    default: true
     children:
-      - gacha.user.open.*
-      - gacha.user.view
-      - gacha.user.stats.self
-  
-  # Admin Permissions
-  gacha.admin.create:
-    description: Allows creating new crates.
+      gacha.pull: true
+
+  gacha.pull:
+    description: Pull on banners. Lock one banner with gacha.pull.<banner> set to false.
+    default: true
+
+  gacha.admin:
+    description: All admin features.
     default: op
-  gacha.admin.delete:
-    description: Allows deleting existing crates.
-    default: op
-  gacha.admin.additem:
-    description: Allows use of the legacy additem command.
-    default: op
-  gacha.admin.addcmd:
-    description: Allows use of the legacy addcmd command.
-    default: op
+    children:
+      gacha.admin.edit: true
+      gacha.admin.view: true
+
   gacha.admin.edit:
-    description: Allows full use of the /gacha GUI editor.
-    default: op
-  gacha.admin.givekey:
-    description: Allows giving crate keys to players.
-    default: op
-  gacha.admin.stats.other:
-    description: Allows viewing the stats of other players.
-    default: op
-  gacha.admin.setblock:
-    description: Allows setting and removing physical crate blocks.
+    description: Open the editor, place and remove crates, change gems and pity, reload.
     default: op
 
-  # User Permissions
-  gacha.user.view:
-    description: Allows players to use the /gacha view command.
-    default: true
-  gacha.user.stats.self:
-    description: Allows a player to view their own stats.
-    default: true
-  gacha.user.open.*:
-    description: Allows opening of all crates.
+  gacha.admin.view:
+    description: See other players' gems, pity and history.
     default: op
-  gacha.user.open.<crate>:
-    description: Allows opening a specific crate.
-    default: true
-    
