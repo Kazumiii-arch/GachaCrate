@@ -6,6 +6,8 @@ Spigot / Paper **1.20.4 – 1.21.x** · Java 17+ · Free
 
 ---
 
+**Download:** [latest release](https://github.com/Kazumiii-arch/GachaCrate/releases/latest) · [Voltz Studio store](https://www.voltzstudio.online/product.html?id=gachacrate)
+
 ## Features
 
 - **Real gacha odds.** 0.6% 5★ base rate, soft pity from pull 74, guaranteed 5★ by pull 90, a 4★ at least every 10 pulls, 50/50 rate-up with a guarantee after losing. Every number can be changed per banner.
@@ -136,3 +138,9 @@ The jar is written to `build/libs/`. Every push is built and tested by GitHub Ac
 ## Support
 
 Report bugs and request features in the [GitHub issues](https://github.com/Kazumiii-arch/GachaCrate/issues).
+
+## License
+
+GachaCrate is free software under the [GNU GPL v3](LICENSE). You may use it on any server, read the code and
+change it. If you share a changed version, it must stay open source under the same license and keep the credit
+to Voltz Studio. Selling closed-source copies is not allowed.
